@@ -1,0 +1,10 @@
+{
+  "id": "creator-studio",
+  "name": "Creator Studio",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "Content creation hub with a smooth drag-and-drop production Kanban, video cards, packaging checklists, and linked script notes.",
+  "author": "Nelxson2099",
+  "authorUrl": "https://github.com/Nelxson2099",
+  "isDesktopOnly": false
+}
