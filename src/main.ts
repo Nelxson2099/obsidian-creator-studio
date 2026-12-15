@@ -436,7 +436,7 @@ export default class CreatorStudioPlugin extends Plugin {
 		});
 
 		this.addCommand({
-			id: "open-creator-studio",
+			id: "open-board",
 			name: t("openStudio"),
 			callback: () => {
 				void this.activateView();
@@ -447,8 +447,8 @@ export default class CreatorStudioPlugin extends Plugin {
 	}
 
 	async loadSettings(): Promise<void> {
-		const loaded = await this.loadData();
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded);
+		const loaded = (await this.loadData()) as Partial<CreatorStudioSettings> | null;
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded ?? {});
 		if (!Array.isArray(this.settings.columns) || this.settings.columns.length === 0) {
 			this.settings.columns = DEFAULT_COLUMNS.map((c) => ({ ...c }));
 		}
@@ -501,7 +501,7 @@ export default class CreatorStudioPlugin extends Plugin {
 			});
 		}
 
-		workspace.revealLeaf(leaf);
+		await workspace.revealLeaf(leaf);
 	}
 
 	refreshAllViews(): void {
@@ -649,7 +649,7 @@ export default class CreatorStudioPlugin extends Plugin {
 class CreatorStudioView extends ItemView {
 	plugin: CreatorStudioPlugin;
 	activeSection: StudioSection = "kanban";
-	selectedChannelId: string | "all" = "all";
+	selectedChannelId = "all";
 	searchQuery = "";
 	formatFilter: "All" | ContentFormat = "All";
 	activeInlineKey: string | null = null;
@@ -1655,30 +1655,32 @@ class CompleteCardModal extends Modal {
 			text: t("confirmCompleteBtn"),
 			cls: "cs-btn cs-btn-primary",
 		});
-		confirmBtn.addEventListener("click", async () => {
-			if (!this.selectedChannelId && newChInput.value.trim()) {
-				await createAndPick();
-			}
-			const ch = this.plugin.settings.channels.find((c) => c.id === this.selectedChannelId);
-			if (!ch) {
-				new Notice(t("completeNoChannelNotice"));
-				return;
-			}
-			this.plugin.settings.cards = this.plugin.settings.cards.filter((c) => c.id !== this.card.id);
-			this.plugin.settings.publishedItems.unshift({
-				id: generateId("pub"),
-				channelId: ch.id,
-				title: this.card.title,
-				format: this.card.format,
-				completedAt: Date.now(),
-				views: "",
-				likes: "",
-				comments: "",
-			});
-			await this.plugin.saveSettings();
-			this.plugin.refreshAllViews();
-			new Notice(t("completedNotice", { channel: ch.name }));
-			this.close();
+		confirmBtn.addEventListener("click", () => {
+			void (async () => {
+				if (!this.selectedChannelId && newChInput.value.trim()) {
+					await createAndPick();
+				}
+				const ch = this.plugin.settings.channels.find((c) => c.id === this.selectedChannelId);
+				if (!ch) {
+					new Notice(t("completeNoChannelNotice"));
+					return;
+				}
+				this.plugin.settings.cards = this.plugin.settings.cards.filter((c) => c.id !== this.card.id);
+				this.plugin.settings.publishedItems.unshift({
+					id: generateId("pub"),
+					channelId: ch.id,
+					title: this.card.title,
+					format: this.card.format,
+					completedAt: Date.now(),
+					views: "",
+					likes: "",
+					comments: "",
+				});
+				await this.plugin.saveSettings();
+				this.plugin.refreshAllViews();
+				new Notice(t("completedNotice", { channel: ch.name }));
+				this.close();
+			})();
 		});
 	}
 
@@ -1736,7 +1738,9 @@ class CardDetailModal extends Modal {
 		};
 
 		new Setting(contentEl).setName(t("fieldFormat")).addDropdown((dd) => {
-			FORMAT_ORDER.forEach((f) => dd.addOption(f, getFormatLabel(f)));
+			for (const f of FORMAT_ORDER) {
+				dd.addOption(f, getFormatLabel(f));
+			}
 			dd.setValue(this.draft.format);
 			dd.onChange((val) => {
 				this.draft.format = val as ContentFormat;
@@ -1819,12 +1823,14 @@ class CardDetailModal extends Modal {
 			text: this.draft.scriptPath ? `${t("openOrCreateScript")} (${t("scriptLinked")})` : t("openOrCreateScript"),
 			cls: "cs-btn cs-btn-ghost",
 		});
-		scriptBtn.addEventListener("click", async () => {
-			const saved = await this.commitDraft();
-			if (saved) {
-				this.close();
-				await this.plugin.openOrCreateScriptNote(saved);
-			}
+		scriptBtn.addEventListener("click", () => {
+			void (async () => {
+				const saved = await this.commitDraft();
+				if (saved) {
+					this.close();
+					await this.plugin.openOrCreateScriptNote(saved);
+				}
+			})();
 		});
 
 		const rightBtns = footer.createDiv({ cls: "cs-modal-footer-right" });
@@ -1833,12 +1839,14 @@ class CardDetailModal extends Modal {
 				text: t("deleteCard"),
 				cls: "cs-btn cs-btn-danger",
 			});
-			deleteBtn.addEventListener("click", async () => {
-				this.plugin.settings.cards = this.plugin.settings.cards.filter((c) => c.id !== this.card.id);
-				await this.plugin.saveSettings();
-				this.plugin.refreshAllViews();
-				new Notice(t("deletedNotice"));
-				this.close();
+			deleteBtn.addEventListener("click", () => {
+				void (async () => {
+					this.plugin.settings.cards = this.plugin.settings.cards.filter((c) => c.id !== this.card.id);
+					await this.plugin.saveSettings();
+					this.plugin.refreshAllViews();
+					new Notice(t("deletedNotice"));
+					this.close();
+				})();
 			});
 		}
 
@@ -1846,11 +1854,13 @@ class CardDetailModal extends Modal {
 			text: t("save"),
 			cls: "cs-btn cs-btn-primary",
 		});
-		saveBtn.addEventListener("click", async () => {
-			const saved = await this.commitDraft();
-			if (saved) {
-				this.close();
-			}
+		saveBtn.addEventListener("click", () => {
+			void (async () => {
+				const saved = await this.commitDraft();
+				if (saved) {
+					this.close();
+				}
+			})();
 		});
 	}
 
@@ -1919,7 +1929,7 @@ class CreatorStudioSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		containerEl.createEl("h2", { text: t("settingsHeading") });
+		new Setting(containerEl).setName(t("settingsHeading")).setHeading();
 
 		new Setting(containerEl)
 			.setName(t("settingsFolderName"))
@@ -1928,22 +1938,28 @@ class CreatorStudioSettingTab extends PluginSettingTab {
 				text
 					.setPlaceholder("Scripts")
 					.setValue(this.plugin.settings.scriptsFolder)
-					.onChange(async (value) => {
-						this.plugin.settings.scriptsFolder = value.trim() || "Scripts";
-						await this.plugin.saveSettings();
+					.onChange((value) => {
+						void (async () => {
+							this.plugin.settings.scriptsFolder = value.trim() || "Scripts";
+							await this.plugin.saveSettings();
+						})();
 					})
 			);
 
-		containerEl.createEl("h3", { text: t("settingsColumnsName") });
-		containerEl.createEl("p", { text: t("settingsColumnsDesc"), cls: "setting-item-description" });
+		new Setting(containerEl)
+			.setName(t("settingsColumnsName"))
+			.setDesc(t("settingsColumnsDesc"))
+			.setHeading();
 
 		this.plugin.settings.columns.forEach((col, index) => {
 			const s = new Setting(containerEl).setName(`#${index + 1}`);
 			s.addText((text) =>
-				text.setValue(col.title).onChange(async (val) => {
-					col.title = val.trim() || col.title;
-					await this.plugin.saveSettings();
-					this.plugin.refreshAllViews();
+				text.setValue(col.title).onChange((val) => {
+					void (async () => {
+						col.title = val.trim() || col.title;
+						await this.plugin.saveSettings();
+						this.plugin.refreshAllViews();
+					})();
 				})
 			);
 
@@ -1952,17 +1968,19 @@ class CreatorStudioSettingTab extends PluginSettingTab {
 					btn
 						.setIcon("trash")
 						.setTooltip(t("settingsColRemoved"))
-						.onClick(async () => {
-							const fallbackId = this.plugin.settings.columns.find((c) => c.id !== col.id)?.id;
-							if (fallbackId) {
-								this.plugin.settings.cards.forEach((c) => {
-									if (c.columnId === col.id) c.columnId = fallbackId;
-								});
-							}
-							this.plugin.settings.columns.splice(index, 1);
-							await this.plugin.saveSettings();
-							this.plugin.refreshAllViews();
-							this.display();
+						.onClick(() => {
+							void (async () => {
+								const fallbackId = this.plugin.settings.columns.find((c) => c.id !== col.id)?.id;
+								if (fallbackId) {
+									this.plugin.settings.cards.forEach((c) => {
+										if (c.columnId === col.id) c.columnId = fallbackId;
+									});
+								}
+								this.plugin.settings.columns.splice(index, 1);
+								await this.plugin.saveSettings();
+								this.plugin.refreshAllViews();
+								this.display();
+							})();
 						})
 				);
 			}
@@ -1980,16 +1998,18 @@ class CreatorStudioSettingTab extends PluginSettingTab {
 				btn
 					.setButtonText(t("settingsAddColumn"))
 					.setCta()
-					.onClick(async () => {
-						const trimmed = newColTitle.trim();
-						if (!trimmed) return;
-						this.plugin.settings.columns.push({
-							id: generateId("col"),
-							title: trimmed,
-						});
-						await this.plugin.saveSettings();
-						this.plugin.refreshAllViews();
-						this.display();
+					.onClick(() => {
+						void (async () => {
+							const trimmed = newColTitle.trim();
+							if (!trimmed) return;
+							this.plugin.settings.columns.push({
+								id: generateId("col"),
+								title: trimmed,
+							});
+							await this.plugin.saveSettings();
+							this.plugin.refreshAllViews();
+							this.display();
+						})();
 					})
 			);
 	}

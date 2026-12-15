@@ -1,6 +1,6 @@
 {
   "name": "creator-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Content creation hub with a smooth drag-and-drop production Kanban, video cards, packaging checklists, and linked script notes.",
   "main": "main.js",
   "scripts": {
@@ -12,7 +12,6 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^20.11.0",
-    "builtin-modules": "^3.3.0",
     "esbuild": "0.20.2",
     "obsidian": "latest",
     "typescript": "5.3.3"
