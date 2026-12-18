@@ -505,6 +505,11 @@ function getChecklistStats(cl: PackagingChecklist): { done: number; total: numbe
 	return { done, total, pct: Math.round((done / total) * 100) };
 }
 
+function getCardAgeDays(createdAt: number): number {
+	if (!Number.isFinite(createdAt) || createdAt <= 0) return 0;
+	return Math.max(0, Math.floor((Date.now() - createdAt) / 86_400_000));
+}
+
 function sanitizeFileName(name: string): string {
 	return name.replace(/[\\/:*?"<>|]/g, "-").trim() || "Untitled Script";
 }
@@ -1073,7 +1078,10 @@ class CreatorStudioView extends ItemView {
 			}
 
 			visibleCards.forEach((card) => {
-				const cardEl = cardListEl.createDiv({ cls: "cs-card" });
+				const ageDays = getCardAgeDays(card.createdAt);
+				const ageClass =
+					ageDays >= 3 ? " cs-card-age-urgent" : ageDays >= 2 ? " cs-card-age-warn" : "";
+				const cardEl = cardListEl.createDiv({ cls: `cs-card${ageClass}` });
 				cardEl.setAttribute("draggable", "true");
 				cardEl.dataset.cardId = card.id;
 
@@ -1128,6 +1136,12 @@ class CreatorStudioView extends ItemView {
 					text: t(`priority${card.priority}`),
 					cls: `cs-priority cs-priority-${card.priority.toLowerCase()}`,
 				});
+				if (ageDays >= 2) {
+					badges.createSpan({
+						text: `${ageDays}d`,
+						cls: `cs-age-badge ${ageDays >= 3 ? "cs-age-urgent" : "cs-age-warn"}`,
+					});
+				}
 
 				const quickBtns = topRow.createDiv({ cls: "cs-card-quick-actions" });
 				if (colIdx > 0) {

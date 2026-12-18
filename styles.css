@@ -313,6 +313,41 @@
 	border-color: var(--interactive-accent);
 }
 
+.cs-card-age-warn {
+	background: rgba(245, 158, 11, 0.1);
+	border-color: rgba(245, 158, 11, 0.55);
+}
+
+.cs-card-age-warn:hover {
+	border-color: rgba(245, 158, 11, 0.85);
+}
+
+.cs-card-age-urgent {
+	background: rgba(239, 68, 68, 0.12);
+	border-color: rgba(239, 68, 68, 0.62);
+}
+
+.cs-card-age-urgent:hover {
+	border-color: rgba(239, 68, 68, 0.92);
+}
+
+.cs-age-badge {
+	font-size: 0.68rem;
+	font-weight: 700;
+	padding: 2px 6px;
+	border-radius: 6px;
+}
+
+.cs-age-warn {
+	background: rgba(245, 158, 11, 0.22);
+	color: #fbbf24;
+}
+
+.cs-age-urgent {
+	background: rgba(239, 68, 68, 0.22);
+	color: #f87171;
+}
+
 .cs-card.cs-dragging {
 	opacity: 0.45;
 	cursor: grabbing;
