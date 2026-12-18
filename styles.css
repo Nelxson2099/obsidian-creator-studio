@@ -1044,3 +1044,774 @@
 	align-items: center;
 	gap: 8px;
 }
+
+/* ─── STATS (AUDIENCIA, REDES Y GRÁFICOS) ─── */
+.cs-board.cs-board-stats {
+	overflow: hidden;
+}
+
+.cs-stats-layout {
+	display: grid;
+	grid-template-columns: 280px minmax(0, 1fr);
+	gap: 16px;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+}
+
+.cs-stats-panel {
+	display: flex;
+	flex-direction: column;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 16px;
+	padding: 16px;
+	gap: 14px;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+.cs-stats-empty-state {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	text-align: center;
+	padding: 36px 20px;
+	color: var(--text-muted);
+}
+
+.cs-stats-empty-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--interactive-accent);
+}
+
+.cs-stats-empty-text {
+	max-width: 380px;
+	margin: 0;
+	font-size: 0.88rem;
+	line-height: 1.45;
+}
+
+.cs-stats-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.cs-stats-header-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.cs-channel-dot-lg {
+	width: 12px;
+	height: 12px;
+}
+
+.cs-stats-title-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.cs-stats-subtitle {
+	font-size: 0.76rem;
+	color: var(--text-muted);
+}
+
+.cs-stats-header-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+/* Hero KPI + Proportional Distribution */
+.cs-stats-hero {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	border-radius: 14px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+}
+
+.cs-stats-hero-top {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.cs-stats-kpi-group {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.cs-stats-hero-label {
+	font-size: 0.74rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--text-muted);
+}
+
+.cs-stats-hero-value-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.cs-stats-hero-value {
+	font-size: 1.9rem;
+	font-weight: 700;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-normal);
+}
+
+.cs-delta-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 0.74rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.cs-delta-pill.cs-delta-sm {
+	padding: 1px 6px;
+	font-size: 0.68rem;
+}
+
+.cs-delta-up {
+	background: rgba(16, 185, 129, 0.16);
+	color: #34d399;
+}
+
+.cs-delta-down {
+	background: rgba(239, 68, 68, 0.16);
+	color: #f87171;
+}
+
+.cs-dist-section {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.cs-dist-empty {
+	font-size: 0.78rem;
+	color: var(--text-muted);
+}
+
+.cs-dist-bar {
+	display: flex;
+	align-items: stretch;
+	gap: 2px;
+	height: 10px;
+	width: 100%;
+	border-radius: 999px;
+	overflow: hidden;
+	background: var(--background-secondary);
+}
+
+.cs-dist-seg {
+	height: 100%;
+	cursor: pointer;
+	transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
+.cs-dist-seg:hover {
+	filter: brightness(1.15);
+}
+
+.cs-dist-dimmed {
+	opacity: 0.35;
+}
+
+.cs-dist-legend {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px 14px;
+}
+
+.cs-dist-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.76rem;
+	cursor: pointer;
+	transition: opacity 0.15s ease;
+}
+
+.cs-dist-legend-name {
+	color: var(--text-normal);
+	font-weight: 600;
+}
+
+.cs-dist-legend-pct {
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Channel Overview Cards (All Channels) */
+.cs-stats-brands-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 10px;
+}
+
+.cs-stats-brand-card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 13px 14px;
+	border-radius: 13px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	cursor: pointer;
+	transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.cs-stats-brand-card:hover {
+	transform: translateY(-2px);
+	border-color: var(--interactive-accent);
+}
+
+.cs-stats-brand-top {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cs-stats-brand-name {
+	font-size: 0.88rem;
+	font-weight: 600;
+	color: var(--text-normal);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cs-stats-brand-total {
+	font-size: 1.35rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-normal);
+}
+
+.cs-stats-brand-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.cs-stats-brand-meta {
+	font-size: 0.72rem;
+	color: var(--text-muted);
+}
+
+.cs-stats-brand-dots {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.cs-mini-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+}
+
+/* Social Cards Grid */
+.cs-socials-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+	gap: 10px;
+}
+
+.cs-social-card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 13px;
+	border-radius: 13px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	cursor: pointer;
+	transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cs-social-card:hover {
+	transform: translateY(-2px);
+	border-color: var(--cs-social-color, var(--interactive-accent));
+}
+
+.cs-social-card.cs-social-card-selected {
+	border-color: var(--cs-social-color, var(--interactive-accent));
+	box-shadow: 0 0 0 1px var(--cs-social-color, var(--interactive-accent));
+}
+
+.cs-social-card-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.cs-social-identity {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.cs-social-icon-wrap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 8px;
+	flex-shrink: 0;
+}
+
+.cs-social-icon-wrap svg {
+	width: 15px;
+	height: 15px;
+}
+
+.cs-social-name {
+	font-size: 0.86rem;
+	font-weight: 600;
+	color: var(--text-normal);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cs-social-actions {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	opacity: 0.35;
+	transition: opacity 0.15s ease;
+}
+
+.cs-social-card:hover .cs-social-actions {
+	opacity: 1;
+}
+
+.cs-social-input-wrap {
+	display: flex;
+	align-items: center;
+}
+
+.cs-social-count-input {
+	width: 100%;
+	padding: 4px 6px;
+	margin: 0 -6px;
+	border-radius: 8px;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--text-normal);
+	font-size: 1.32rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.02em;
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cs-social-count-input:hover {
+	background: var(--background-secondary);
+}
+
+.cs-social-count-input:focus {
+	outline: none;
+	background: var(--background-secondary);
+	border-color: var(--cs-social-color, var(--interactive-accent));
+}
+
+.cs-social-card-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 18px;
+}
+
+.cs-social-meta-left {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	min-width: 0;
+}
+
+.cs-social-share-pill {
+	font-size: 0.68rem;
+	font-weight: 700;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.cs-social-updated {
+	font-size: 0.68rem;
+	color: var(--text-faint);
+}
+
+.cs-social-sparkline {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+.cs-social-add-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 112px;
+	padding: 14px;
+	border-radius: 13px;
+	border: 1px dashed var(--background-modifier-border);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.82rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.cs-social-add-card:hover {
+	border-color: var(--interactive-accent);
+	color: var(--text-normal);
+	background: var(--background-primary);
+}
+
+.cs-social-add-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 8px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+}
+
+/* Growth Curve Card */
+.cs-chart-card {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	border-radius: 14px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+}
+
+.cs-chart-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.cs-chart-title-group {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.cs-chart-title {
+	margin: 0;
+	font-size: 0.9rem;
+	font-weight: 700;
+	color: var(--text-normal);
+}
+
+.cs-chart-filter-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px;
+	border-radius: 999px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	font-size: 0.75rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.cs-chart-filter-clear {
+	display: inline-flex;
+	color: var(--text-muted);
+}
+
+.cs-chart-filter-clear svg {
+	width: 12px;
+	height: 12px;
+}
+
+.cs-chart-range-group {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px;
+	border-radius: 10px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+}
+
+.cs-chart-range-btn {
+	padding: 3px 10px;
+	border-radius: 7px;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.74rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cs-chart-range-btn:hover {
+	color: var(--text-normal);
+}
+
+.cs-chart-range-btn.cs-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.cs-chart-wrap {
+	position: relative;
+	width: 100%;
+	min-height: 180px;
+}
+
+.cs-chart-svg {
+	width: 100%;
+	height: auto;
+	max-height: 230px;
+	display: block;
+	overflow: visible;
+}
+
+.cs-chart-gridline {
+	stroke: var(--background-modifier-border);
+	stroke-width: 1;
+	stroke-dasharray: 3 4;
+}
+
+.cs-chart-axis-label {
+	fill: var(--text-faint);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+}
+
+.cs-chart-crosshair {
+	stroke: var(--text-muted);
+	stroke-width: 1;
+	stroke-dasharray: 3 3;
+	opacity: 0.5;
+	pointer-events: none;
+}
+
+.cs-chart-point {
+	stroke: var(--background-primary);
+	stroke-width: 2;
+	transition: r 0.12s ease;
+	pointer-events: none;
+}
+
+.cs-chart-hit {
+	cursor: pointer;
+}
+
+.cs-chart-tooltip {
+	position: absolute;
+	transform: translate(-50%, -100%);
+	padding: 7px 10px;
+	border-radius: 10px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+	pointer-events: none;
+	z-index: 5;
+	white-space: nowrap;
+}
+
+.cs-chart-tooltip-date {
+	font-size: 0.68rem;
+	color: var(--text-muted);
+}
+
+.cs-chart-tooltip-val {
+	font-size: 0.9rem;
+	font-weight: 700;
+	color: var(--text-normal);
+	font-variant-numeric: tabular-nums;
+}
+
+.cs-chart-tooltip-delta {
+	font-size: 0.7rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.cs-chart-empty {
+	padding: 44px 16px;
+	text-align: center;
+	font-size: 0.82rem;
+	color: var(--text-muted);
+	border: 1px dashed var(--background-modifier-border);
+	border-radius: 12px;
+}
+
+.cs-chart-hint {
+	margin-top: 6px;
+	text-align: center;
+	font-size: 0.74rem;
+	color: var(--text-muted);
+}
+
+/* Add Social & History Modals */
+.cs-modal-presets-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.cs-modal-sublabel {
+	font-size: 0.76rem;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.cs-preset-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.cs-color-swatches {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.cs-color-swatch {
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	border: 2px solid transparent;
+	padding: 0;
+	cursor: pointer;
+	transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.cs-color-swatch:hover {
+	transform: scale(1.1);
+}
+
+.cs-color-swatch.cs-selected {
+	border-color: var(--text-normal);
+	transform: scale(1.12);
+}
+
+.cs-history-form {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 10px 0 14px 0;
+	flex-wrap: wrap;
+}
+
+.cs-history-date-input {
+	flex: 0 0 150px;
+}
+
+.cs-history-form .cs-inline-input {
+	flex: 1 1 120px;
+}
+
+.cs-history-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	max-height: 260px;
+	overflow-y: auto;
+}
+
+.cs-history-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+}
+
+.cs-history-row-date {
+	font-size: 0.82rem;
+	font-weight: 600;
+	color: var(--text-normal);
+	min-width: 64px;
+}
+
+.cs-history-row-iso {
+	font-size: 0.72rem;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.cs-history-row-count {
+	margin-left: auto;
+	font-size: 0.88rem;
+	font-weight: 700;
+	color: var(--text-normal);
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 820px) {
+	.cs-tables-layout,
+	.cs-stats-layout {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+}

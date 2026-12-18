@@ -139,6 +139,48 @@ const TRANSLATIONS: Record<"en" | "es", Record<string, string>> = {
 		deleteEntry: "Delete entry",
 		deleteChannel: "Delete channel",
 		confirmCompleteBtn: "Complete & Upload",
+		tabStats: "Stats",
+		statsTotalFollowers: "Total followers",
+		statsAllChannelsDesc: "Combined audience across all brands",
+		statsDistribution: "Audience distribution",
+		statsDistributionEmpty: "Enter your followers below to see the distribution",
+		statsGrowthTitle: "Follower growth",
+		statsFilterTotal: "Total",
+		statsRange30d: "30D",
+		statsRange90d: "90D",
+		statsRangeAll: "All",
+		statsAddSocial: "+ Add network",
+		statsLogDate: "+ Log date",
+		statsFollowersPlaceholder: "0",
+		statsUpdatedLabel: "Updated",
+		statsNoDateYet: "No history yet",
+		statsChartEmpty: "Update followers or log a date to start tracking growth",
+		statsChartSinglePoint: "1 record saved — update on another day or use '+ Log date' to draw your growth curve",
+		statsNoChannels: "Create a channel on the left (or in Tables) to track its social networks and followers.",
+		statsDeleteSocial: "Remove network",
+		statsSocialHistory: "Follower history",
+		statsClickToFilter: "Click card to filter chart",
+		statsFilteringChart: "Showing in chart",
+		statsClearFilter: "Show total",
+		statsActiveNetworks: "networks",
+		addSocialTitle: "Add Social Network",
+		addSocialPresets: "Quick presets",
+		addSocialName: "Network name",
+		addSocialNamePlaceholder: "e.g. TikTok, Twitch, Newsletter...",
+		addSocialColor: "Accent color",
+		addSocialInitial: "Current followers",
+		addSocialSubmit: "Add network",
+		addSocialNameRequired: "Enter a network name",
+		addSocialInvalidCount: "Enter a valid number (e.g. 12500 or 12.5k)",
+		statsSocialAdded: "Added {name}",
+		historyModalTitle: "Follower History",
+		historySelectNetwork: "Network",
+		historyDate: "Date",
+		historyCount: "Followers",
+		historySaveBtn: "Save record",
+		historyEmpty: "No records yet for this network.",
+		historyDeleteEntry: "Delete record",
+		statsHistorySaved: "History updated",
 	},
 	es: {
 		pluginTitle: "Creator Studio",
@@ -253,6 +295,48 @@ const TRANSLATIONS: Record<"en" | "es", Record<string, string>> = {
 		deleteEntry: "Eliminar registro",
 		deleteChannel: "Eliminar canal",
 		confirmCompleteBtn: "Completar",
+		tabStats: "Stats",
+		statsTotalFollowers: "Seguidores totales",
+		statsAllChannelsDesc: "Audiencia combinada de todos tus canales",
+		statsDistribution: "Distribución de audiencia",
+		statsDistributionEmpty: "Ingresa tus seguidores abajo para ver la distribución",
+		statsGrowthTitle: "Crecimiento de seguidores",
+		statsFilterTotal: "Total",
+		statsRange30d: "30D",
+		statsRange90d: "90D",
+		statsRangeAll: "Todo",
+		statsAddSocial: "+ Añadir red",
+		statsLogDate: "+ Registrar fecha",
+		statsFollowersPlaceholder: "0",
+		statsUpdatedLabel: "Actualizado",
+		statsNoDateYet: "Sin historial",
+		statsChartEmpty: "Actualiza seguidores o registra una fecha para empezar a ver tu crecimiento",
+		statsChartSinglePoint: "1 registro guardado — actualiza otro día o usa '+ Registrar fecha' para trazar tu curva",
+		statsNoChannels: "Crea un canal a la izquierda (o en Tablas) para llevar sus redes sociales y seguidores.",
+		statsDeleteSocial: "Eliminar red",
+		statsSocialHistory: "Historial de seguidores",
+		statsClickToFilter: "Clic para filtrar gráfico",
+		statsFilteringChart: "Mostrando en gráfico",
+		statsClearFilter: "Ver total",
+		statsActiveNetworks: "redes",
+		addSocialTitle: "Añadir Red Social",
+		addSocialPresets: "Sugerencias rápidas",
+		addSocialName: "Nombre de la red",
+		addSocialNamePlaceholder: "ej. TikTok, Twitch, Newsletter...",
+		addSocialColor: "Color identificador",
+		addSocialInitial: "Seguidores actuales",
+		addSocialSubmit: "Añadir red",
+		addSocialNameRequired: "Escribe el nombre de la red",
+		addSocialInvalidCount: "Ingresa un número válido (ej. 12500 o 12.5k)",
+		statsSocialAdded: "Red añadida: {name}",
+		historyModalTitle: "Historial de Seguidores",
+		historySelectNetwork: "Red social",
+		historyDate: "Fecha",
+		historyCount: "Seguidores",
+		historySaveBtn: "Guardar registro",
+		historyEmpty: "Aún no hay registros para esta red.",
+		historyDeleteEntry: "Eliminar registro",
+		statsHistorySaved: "Historial actualizado",
 	},
 };
 
@@ -269,7 +353,8 @@ function t(key: string, vars?: Record<string, string | number>): string {
 // ─── DATA MODELS ───
 export type ContentFormat = string;
 export type CardPriority = "High" | "Medium" | "Low";
-export type StudioSection = "kanban" | "planning" | "tables";
+export type StudioSection = "kanban" | "planning" | "tables" | "stats";
+export type StatsRange = "30d" | "90d" | "all";
 export type WeekdayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
 const WEEKDAYS: Array<{ key: WeekdayKey; labelKey: string }> = [
@@ -299,10 +384,339 @@ export interface WeeklyPlanItem {
 	note: string;
 }
 
+export interface FollowerHistoryEntry {
+	date: string;
+	count: number;
+}
+
+export interface SocialAccount {
+	id: string;
+	platformKey: string;
+	name: string;
+	color: string;
+	followers: number;
+	history: FollowerHistoryEntry[];
+	isDefault?: boolean;
+}
+
 export interface CreatorChannel {
 	id: string;
 	name: string;
 	color: string;
+	socials?: SocialAccount[];
+}
+
+const DEFAULT_SOCIAL_PLATFORMS: Array<{ platformKey: string; name: string; color: string }> = [
+	{ platformKey: "youtube", name: "YouTube", color: "#ef4444" },
+	{ platformKey: "instagram", name: "Instagram", color: "#ec4899" },
+	{ platformKey: "threads", name: "Threads", color: "#a855f7" },
+	{ platformKey: "facebook", name: "Facebook", color: "#3b82f6" },
+	{ platformKey: "x", name: "X", color: "#38bdf8" },
+];
+
+const CUSTOM_SOCIAL_PRESETS: Array<{ name: string; color: string }> = [
+	{ name: "TikTok", color: "#14b8a6" },
+	{ name: "Twitch", color: "#8b5cf6" },
+	{ name: "Kick", color: "#22c55e" },
+	{ name: "LinkedIn", color: "#0ea5e9" },
+	{ name: "Substack", color: "#f97316" },
+	{ name: "Bluesky", color: "#38bdf8" },
+];
+
+const SOCIAL_COLOR_SWATCHES = [
+	"#ef4444",
+	"#ec4899",
+	"#a855f7",
+	"#3b82f6",
+	"#38bdf8",
+	"#10b981",
+	"#f59e0b",
+	"#f97316",
+];
+
+function createDefaultSocials(): SocialAccount[] {
+	return DEFAULT_SOCIAL_PLATFORMS.map((p) => ({
+		id: generateId("soc"),
+		platformKey: p.platformKey,
+		name: p.name,
+		color: p.color,
+		followers: 0,
+		history: [],
+		isDefault: true,
+	}));
+}
+
+function getTodayDateKey(): string {
+	const d = new Date();
+	const y = d.getFullYear();
+	const m = String(d.getMonth() + 1).padStart(2, "0");
+	const day = String(d.getDate()).padStart(2, "0");
+	return `${y}-${m}-${day}`;
+}
+
+function ensureChannelSocials(ch: CreatorChannel): boolean {
+	if (!Array.isArray(ch.socials)) {
+		ch.socials = createDefaultSocials();
+		return true;
+	}
+	let changed = false;
+	for (const soc of ch.socials) {
+		if (!soc.id) {
+			soc.id = generateId("soc");
+			changed = true;
+		}
+		if (!soc.platformKey) {
+			soc.platformKey = "custom";
+			changed = true;
+		}
+		if (!soc.color) {
+			soc.color = SOCIAL_COLOR_SWATCHES[0];
+			changed = true;
+		}
+		if (!Number.isFinite(soc.followers) || soc.followers < 0) {
+			soc.followers = 0;
+			changed = true;
+		} else {
+			const rounded = Math.round(soc.followers);
+			if (rounded !== soc.followers) {
+				soc.followers = rounded;
+				changed = true;
+			}
+		}
+		if (!Array.isArray(soc.history)) {
+			soc.history = [];
+			changed = true;
+		} else {
+			const clean: FollowerHistoryEntry[] = [];
+			const seen = new Map<string, number>();
+			for (const entry of soc.history) {
+				if (
+					entry &&
+					typeof entry.date === "string" &&
+					/^\d{4}-\d{2}-\d{2}$/.test(entry.date) &&
+					Number.isFinite(entry.count) &&
+					entry.count >= 0
+				) {
+					seen.set(entry.date, Math.round(entry.count));
+				} else {
+					changed = true;
+				}
+			}
+			for (const [date, count] of Array.from(seen.entries()).sort((a, b) => a[0].localeCompare(b[0]))) {
+				clean.push({ date, count });
+			}
+			if (clean.length !== soc.history.length) {
+				changed = true;
+			}
+			soc.history = clean;
+		}
+	}
+	return changed;
+}
+
+function parseFollowerInput(raw: string): number | null {
+	const cleaned = raw.trim().toLowerCase().replace(/\s+/g, "");
+	if (!cleaned) return null;
+
+	const suffixMatch = cleaned.match(/^([\d.,]+)([km])?$/);
+	if (!suffixMatch) return null;
+
+	let numPart = suffixMatch[1];
+	const suffix = suffixMatch[2];
+
+	if (suffix) {
+		numPart = numPart.replace(",", ".");
+		const val = Number.parseFloat(numPart);
+		if (!Number.isFinite(val) || val < 0) return null;
+		const mult = suffix === "m" ? 1_000_000 : 1_000;
+		return Math.round(val * mult);
+	}
+
+	// Plain integer/formatted number like "12,500" or "12.500" or "12500"
+	const digitsOnly = numPart.replace(/[.,]/g, "");
+	if (!/^\d+$/.test(digitsOnly)) return null;
+	const parsed = Number.parseInt(digitsOnly, 10);
+	return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+function formatFullNumber(n: number): string {
+	return Math.round(Math.max(0, n)).toLocaleString(CURRENT_LANG === "es" ? "es-ES" : "en-US");
+}
+
+function formatCompactNumber(n: number): string {
+	const val = Math.max(0, n);
+	if (val >= 1_000_000) {
+		const m = val / 1_000_000;
+		return `${m >= 10 ? Math.round(m) : Number(m.toFixed(1))}M`;
+	}
+	if (val >= 1_000) {
+		const k = val / 1_000;
+		return `${k >= 100 ? Math.round(k) : Number(k.toFixed(1))}K`;
+	}
+	return String(Math.round(val));
+}
+
+function formatShortDate(dateKey: string): string {
+	const parts = dateKey.split("-");
+	if (parts.length !== 3) return dateKey;
+	const y = Number(parts[0]);
+	const m = Number(parts[1]) - 1;
+	const d = Number(parts[2]);
+	const dateObj = new Date(y, m, d);
+	if (Number.isNaN(dateObj.getTime())) return dateKey;
+	return dateObj.toLocaleDateString(CURRENT_LANG === "es" ? "es-ES" : "en-US", {
+		day: "numeric",
+		month: "short",
+	});
+}
+
+function upsertFollowerHistory(social: SocialAccount, dateKey: string, count: number): void {
+	const safeCount = Math.max(0, Math.round(count));
+	if (!Array.isArray(social.history)) {
+		social.history = [];
+	}
+	const existing = social.history.find((h) => h.date === dateKey);
+	if (existing) {
+		existing.count = safeCount;
+	} else {
+		social.history.push({ date: dateKey, count: safeCount });
+	}
+	social.history.sort((a, b) => a.date.localeCompare(b.date));
+	const latest = social.history[social.history.length - 1];
+	social.followers = latest ? latest.count : safeCount;
+}
+
+function removeFollowerHistory(social: SocialAccount, dateKey: string): void {
+	social.history = (social.history || []).filter((h) => h.date !== dateKey);
+	social.history.sort((a, b) => a.date.localeCompare(b.date));
+	const latest = social.history[social.history.length - 1];
+	social.followers = latest ? latest.count : 0;
+}
+
+function getChannelTotalFollowers(ch: CreatorChannel): number {
+	return (ch.socials || []).reduce((sum, s) => sum + (Number.isFinite(s.followers) ? s.followers : 0), 0);
+}
+
+function buildAggregatedSeries(socials: SocialAccount[], range: StatsRange): FollowerHistoryEntry[] {
+	const dateSet = new Set<string>();
+	for (const soc of socials) {
+		for (const h of soc.history || []) {
+			dateSet.add(h.date);
+		}
+	}
+	const allDates = Array.from(dateSet).sort((a, b) => a.localeCompare(b));
+	if (allDates.length === 0) return [];
+
+	const fullSeries: FollowerHistoryEntry[] = allDates.map((date) => {
+		let sum = 0;
+		for (const soc of socials) {
+			const hist = soc.history || [];
+			let latestVal = 0;
+			for (const h of hist) {
+				if (h.date <= date) {
+					latestVal = h.count;
+				} else {
+					break;
+				}
+			}
+			sum += latestVal;
+		}
+		return { date, count: sum };
+	});
+
+	if (range === "all") return fullSeries;
+
+	const days = range === "30d" ? 30 : 90;
+	const cutoff = new Date();
+	cutoff.setDate(cutoff.getDate() - days);
+	const cutoffKey = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(
+		cutoff.getDate()
+	).padStart(2, "0")}`;
+
+	const filtered = fullSeries.filter((pt) => pt.date >= cutoffKey);
+	if (filtered.length > 0) return filtered;
+	return [fullSeries[fullSeries.length - 1]];
+}
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function renderSocialPlatformIcon(container: HTMLElement, platformKey: string): void {
+	container.empty();
+	if (
+		platformKey !== "youtube" &&
+		platformKey !== "instagram" &&
+		platformKey !== "threads" &&
+		platformKey !== "facebook" &&
+		platformKey !== "x"
+	) {
+		setIcon(container, "globe");
+		return;
+	}
+
+	const svg = document.createElementNS(SVG_NS, "svg");
+	svg.setAttribute("viewBox", "0 0 24 24");
+	svg.setAttribute("width", "16");
+	svg.setAttribute("height", "16");
+	svg.setAttribute("fill", "none");
+	svg.setAttribute("stroke", "currentColor");
+	svg.setAttribute("stroke-width", "1.9");
+	svg.setAttribute("stroke-linecap", "round");
+	svg.setAttribute("stroke-linejoin", "round");
+
+	if (platformKey === "youtube") {
+		const rect = document.createElementNS(SVG_NS, "rect");
+		rect.setAttribute("x", "2.5");
+		rect.setAttribute("y", "5");
+		rect.setAttribute("width", "19");
+		rect.setAttribute("height", "14");
+		rect.setAttribute("rx", "4");
+		const play = document.createElementNS(SVG_NS, "polygon");
+		play.setAttribute("points", "10 9.5 15.5 12 10 14.5");
+		play.setAttribute("fill", "currentColor");
+		play.setAttribute("stroke", "none");
+		svg.appendChild(rect);
+		svg.appendChild(play);
+	} else if (platformKey === "instagram") {
+		const rect = document.createElementNS(SVG_NS, "rect");
+		rect.setAttribute("x", "3");
+		rect.setAttribute("y", "3");
+		rect.setAttribute("width", "18");
+		rect.setAttribute("height", "18");
+		rect.setAttribute("rx", "5");
+		const circle = document.createElementNS(SVG_NS, "circle");
+		circle.setAttribute("cx", "12");
+		circle.setAttribute("cy", "12");
+		circle.setAttribute("r", "4");
+		const dot = document.createElementNS(SVG_NS, "circle");
+		dot.setAttribute("cx", "17.3");
+		dot.setAttribute("cy", "6.7");
+		dot.setAttribute("r", "1");
+		dot.setAttribute("fill", "currentColor");
+		dot.setAttribute("stroke", "none");
+		svg.appendChild(rect);
+		svg.appendChild(circle);
+		svg.appendChild(dot);
+	} else if (platformKey === "threads") {
+		const path = document.createElementNS(SVG_NS, "path");
+		path.setAttribute(
+			"d",
+			"M15.8 11.4c-.2-3.1-1.9-4.7-4.5-4.7-2.4 0-4.2 1.6-4.2 4.1 0 2.3 1.5 3.6 3.7 3.6 1.7 0 3-.9 3.2-2.4.1-1.2-.8-2.2-2.2-2.2-1.1 0-1.9.7-1.9 1.6 0 .8.6 1.4 1.5 1.4m4.4-1.4c0 4.2-2.2 6.8-5.7 6.8-3.6 0-6.1-2.5-6.1-6.2 0-3.9 2.7-6.6 6.4-6.6 3.3 0 5.4 2.1 5.4 5.4 0 2-.9 3.1-2.2 3.1-1 0-1.7-.7-1.7-1.8"
+		);
+		svg.appendChild(path);
+	} else if (platformKey === "facebook") {
+		const path = document.createElementNS(SVG_NS, "path");
+		path.setAttribute("d", "M15.5 3.5h-2.7c-2.2 0-3.6 1.4-3.6 3.6v2.4H6.8v3.4h2.4v7.6h3.5v-7.6h2.7l.6-3.4h-3.3V7.3c0-.8.4-1.2 1.2-1.2h1.6V3.5z");
+		svg.appendChild(path);
+	} else if (platformKey === "x") {
+		const p1 = document.createElementNS(SVG_NS, "path");
+		p1.setAttribute("d", "M4 4l16 16");
+		const p2 = document.createElementNS(SVG_NS, "path");
+		p2.setAttribute("d", "M20 4L4 20");
+		svg.appendChild(p1);
+		svg.appendChild(p2);
+	}
+
+	container.appendChild(svg);
 }
 
 export interface PublishedItem {
@@ -617,6 +1031,12 @@ export default class CreatorStudioPlugin extends Plugin {
 		}
 		if (!Array.isArray(this.settings.channels)) {
 			this.settings.channels = [];
+		} else {
+			for (const ch of this.settings.channels) {
+				if (ensureChannelSocials(ch)) {
+					migrated = true;
+				}
+			}
 		}
 		if (!Array.isArray(this.settings.publishedItems)) {
 			this.settings.publishedItems = [];
@@ -799,6 +1219,8 @@ class CreatorStudioView extends ItemView {
 	plugin: CreatorStudioPlugin;
 	activeSection: StudioSection = "kanban";
 	selectedChannelId = "all";
+	selectedStatsSocialId: string | null = null;
+	statsRange: StatsRange = "all";
 	searchQuery = "";
 	formatFilter: "All" | ContentFormat = "All";
 	activeInlineKey: string | null = null;
@@ -916,6 +1338,7 @@ class CreatorStudioView extends ItemView {
 			{ key: "kanban", label: t("tabKanban"), icon: "kanban" },
 			{ key: "planning", label: t("tabPlanning"), icon: "calendar-days" },
 			{ key: "tables", label: t("tabTables"), icon: "table-2" },
+			{ key: "stats", label: t("tabStats"), icon: "trending-up" },
 		];
 		for (const sec of sections) {
 			const tabBtn = sectionTabs.createEl("button", {
@@ -928,6 +1351,7 @@ class CreatorStudioView extends ItemView {
 				this.activeSection = sec.key;
 				this.activeInlineKey = null;
 				this.activePlanDay = null;
+				this.selectedStatsSocialId = null;
 				sectionTabs.querySelectorAll(".cs-section-tab").forEach((el) => el.removeClass("cs-active"));
 				tabBtn.addClass("cs-active");
 				if (this.filterGroupEl) {
@@ -989,6 +1413,7 @@ class CreatorStudioView extends ItemView {
 		board.removeClass("cs-board-all");
 		board.removeClass("cs-board-planning");
 		board.removeClass("cs-board-tables");
+		board.removeClass("cs-board-stats");
 
 		if (this.activeSection === "planning") {
 			board.addClass("cs-board-planning");
@@ -998,6 +1423,11 @@ class CreatorStudioView extends ItemView {
 		if (this.activeSection === "tables") {
 			board.addClass("cs-board-tables");
 			this.renderTables(board);
+			return;
+		}
+		if (this.activeSection === "stats") {
+			board.addClass("cs-board-stats");
+			this.renderStats(board);
 			return;
 		}
 
@@ -1545,11 +1975,8 @@ class CreatorStudioView extends ItemView {
 		this.renderBoard();
 	}
 
-	// ─── SUB-SECTION: TABLAS (CANALES + HISTORIAL ENUMERADO) ───
-	private renderTables(board: HTMLElement): void {
-		const layout = board.createDiv({ cls: "cs-tables-layout" });
-
-		// Left: Channels panel
+	// ─── SHARED CHANNELS SIDEBAR (TABLAS & STATS) ───
+	private renderChannelsPanel(layout: HTMLElement, mode: "tables" | "stats"): void {
 		const channelsPanel = layout.createDiv({ cls: "cs-channels-panel" });
 		channelsPanel.createEl("h3", { text: t("channelsTitle"), cls: "cs-panel-title" });
 
@@ -1571,8 +1998,13 @@ class CreatorStudioView extends ItemView {
 				id: generateId("ch"),
 				name,
 				color,
+				socials: createDefaultSocials(),
 			};
 			this.plugin.settings.channels.push(newCh);
+			if (mode === "stats") {
+				this.selectedChannelId = newCh.id;
+				this.selectedStatsSocialId = null;
+			}
 			await this.plugin.saveSettings();
 			this.renderBoard();
 		};
@@ -1585,21 +2017,33 @@ class CreatorStudioView extends ItemView {
 		});
 
 		const chList = channelsPanel.createDiv({ cls: "cs-channel-list" });
+		const globalTotal =
+			mode === "tables"
+				? String(this.plugin.settings.publishedItems.length)
+				: formatCompactNumber(
+						this.plugin.settings.channels.reduce((sum, ch) => sum + getChannelTotalFollowers(ch), 0)
+					);
+
 		const allBtn = chList.createDiv({
 			cls: `cs-channel-item ${this.selectedChannelId === "all" ? "cs-active" : ""}`,
 		});
 		allBtn.createSpan({ text: t("allChannels"), cls: "cs-channel-name" });
 		allBtn.createSpan({
-			text: String(this.plugin.settings.publishedItems.length),
+			text: globalTotal,
 			cls: "cs-column-count",
 		});
 		allBtn.addEventListener("click", () => {
 			this.selectedChannelId = "all";
+			this.selectedStatsSocialId = null;
 			this.renderBoard();
 		});
 
 		for (const ch of this.plugin.settings.channels) {
-			const chCount = this.plugin.settings.publishedItems.filter((p) => p.channelId === ch.id).length;
+			const countLabel =
+				mode === "tables"
+					? String(this.plugin.settings.publishedItems.filter((p) => p.channelId === ch.id).length)
+					: formatCompactNumber(getChannelTotalFollowers(ch));
+
 			const row = chList.createDiv({
 				cls: `cs-channel-item ${this.selectedChannelId === ch.id ? "cs-active" : ""}`,
 			});
@@ -1609,7 +2053,7 @@ class CreatorStudioView extends ItemView {
 			left.createSpan({ text: ch.name, cls: "cs-channel-name" });
 
 			const right = row.createDiv({ cls: "cs-channel-item-right" });
-			right.createSpan({ text: String(chCount), cls: "cs-column-count" });
+			right.createSpan({ text: countLabel, cls: "cs-column-count" });
 			const delChBtn = right.createEl("button", {
 				cls: "cs-icon-btn cs-icon-btn-danger",
 				attr: { "aria-label": t("deleteChannel"), title: t("deleteChannel") },
@@ -1620,15 +2064,23 @@ class CreatorStudioView extends ItemView {
 				this.plugin.settings.channels = this.plugin.settings.channels.filter((c) => c.id !== ch.id);
 				if (this.selectedChannelId === ch.id) {
 					this.selectedChannelId = "all";
+					this.selectedStatsSocialId = null;
 				}
 				void this.plugin.saveSettings().then(() => this.renderBoard());
 			});
 
 			row.addEventListener("click", () => {
 				this.selectedChannelId = ch.id;
+				this.selectedStatsSocialId = null;
 				this.renderBoard();
 			});
 		}
+	}
+
+	// ─── SUB-SECTION: TABLAS (CANALES + HISTORIAL ENUMERADO) ───
+	private renderTables(board: HTMLElement): void {
+		const layout = board.createDiv({ cls: "cs-tables-layout" });
+		this.renderChannelsPanel(layout, "tables");
 
 		// Right: Numbered list of uploaded/completed items
 		const pubPanel = layout.createDiv({ cls: "cs-published-panel" });
@@ -1729,6 +2181,697 @@ class CreatorStudioView extends ItemView {
 			});
 		});
 	}
+
+	// ─── SUB-SECTION: STATS (AUDIENCIA, REDES Y CRECIMIENTO) ───
+	private renderStats(board: HTMLElement): void {
+		const layout = board.createDiv({ cls: "cs-stats-layout" });
+		this.renderChannelsPanel(layout, "stats");
+
+		const panel = layout.createDiv({ cls: "cs-stats-panel" });
+		const channels = this.plugin.settings.channels;
+		if (channels.length === 0) {
+			const emptyWrap = panel.createDiv({ cls: "cs-stats-empty-state" });
+			const emptyIcon = emptyWrap.createSpan({ cls: "cs-stats-empty-icon" });
+			setIcon(emptyIcon, "trending-up");
+			emptyWrap.createEl("p", { text: t("statsNoChannels"), cls: "cs-stats-empty-text" });
+			return;
+		}
+
+		let activeChannel: CreatorChannel | null =
+			this.selectedChannelId === "all"
+				? null
+				: channels.find((c) => c.id === this.selectedChannelId) ?? null;
+
+		if (this.selectedChannelId !== "all" && !activeChannel) {
+			this.selectedChannelId = "all";
+			this.selectedStatsSocialId = null;
+			activeChannel = null;
+		}
+
+		if (activeChannel && ensureChannelSocials(activeChannel)) {
+			void this.plugin.saveSettings();
+		}
+
+		const channelSocials = activeChannel ? activeChannel.socials || [] : [];
+		const selectedSocial =
+			activeChannel && this.selectedStatsSocialId
+				? channelSocials.find((s) => s.id === this.selectedStatsSocialId) ?? null
+				: null;
+		if (this.selectedStatsSocialId && !selectedSocial) {
+			this.selectedStatsSocialId = null;
+		}
+
+		// Header row
+		const header = panel.createDiv({ cls: "cs-stats-header" });
+		const headerLeft = header.createDiv({ cls: "cs-stats-header-left" });
+		if (activeChannel) {
+			const dot = headerLeft.createSpan({ cls: "cs-channel-dot cs-channel-dot-lg" });
+			dot.style.backgroundColor = activeChannel.color;
+		}
+		const titleWrap = headerLeft.createDiv({ cls: "cs-stats-title-wrap" });
+		titleWrap.createEl("h3", {
+			text: activeChannel ? activeChannel.name : t("allChannels"),
+			cls: "cs-panel-title",
+		});
+		titleWrap.createDiv({
+			text: activeChannel
+				? `${channelSocials.length} ${t("statsActiveNetworks")}`
+				: t("statsAllChannelsDesc"),
+			cls: "cs-stats-subtitle",
+		});
+
+		if (activeChannel) {
+			const actions = header.createDiv({ cls: "cs-stats-header-actions" });
+			const logBtn = actions.createEl("button", {
+				text: t("statsLogDate"),
+				cls: "cs-btn cs-btn-ghost cs-btn-sm",
+			});
+			logBtn.addEventListener("click", () => {
+				if (!activeChannel) return;
+				new SocialHistoryModal(
+					this.app,
+					this.plugin,
+					activeChannel,
+					selectedSocial?.id
+				).open();
+			});
+
+			const addSocBtn = actions.createEl("button", {
+				text: t("statsAddSocial"),
+				cls: "cs-btn cs-btn-primary cs-btn-sm",
+			});
+			addSocBtn.addEventListener("click", () => {
+				if (!activeChannel) return;
+				new AddSocialModal(this.app, this.plugin, activeChannel).open();
+			});
+		}
+
+		// Hero KPI + Proportional Distribution Bar
+		const allScopeSocials = activeChannel
+			? channelSocials
+			: channels.flatMap((c) => c.socials || []);
+		const totalFollowers = activeChannel
+			? getChannelTotalFollowers(activeChannel)
+			: channels.reduce((sum, ch) => sum + getChannelTotalFollowers(ch), 0);
+		const heroSeries = buildAggregatedSeries(allScopeSocials, this.statsRange);
+
+		const heroCard = panel.createDiv({ cls: "cs-stats-hero" });
+		const heroTop = heroCard.createDiv({ cls: "cs-stats-hero-top" });
+		const kpiGroup = heroTop.createDiv({ cls: "cs-stats-kpi-group" });
+		kpiGroup.createDiv({ text: t("statsTotalFollowers"), cls: "cs-stats-hero-label" });
+		const valueRow = kpiGroup.createDiv({ cls: "cs-stats-hero-value-row" });
+		valueRow.createSpan({ text: formatFullNumber(totalFollowers), cls: "cs-stats-hero-value" });
+
+		if (heroSeries.length >= 2) {
+			const delta = heroSeries[heroSeries.length - 1].count - heroSeries[0].count;
+			if (delta !== 0) {
+				const sign = delta > 0 ? "+" : "";
+				valueRow.createSpan({
+					text: `${sign}${formatCompactNumber(delta)}`,
+					cls: `cs-delta-pill ${delta > 0 ? "cs-delta-up" : "cs-delta-down"}`,
+				});
+			}
+		}
+
+		const distSegments: Array<{
+			id: string;
+			name: string;
+			color: string;
+			value: number;
+			onClick: () => void;
+		}> = [];
+
+		if (activeChannel) {
+			for (const soc of channelSocials) {
+				if (soc.followers > 0) {
+					distSegments.push({
+						id: soc.id,
+						name: soc.name,
+						color: soc.color,
+						value: soc.followers,
+						onClick: () => {
+							this.selectedStatsSocialId = this.selectedStatsSocialId === soc.id ? null : soc.id;
+							this.renderBoard();
+						},
+					});
+				}
+			}
+		} else {
+			for (const ch of channels) {
+				const chTotal = getChannelTotalFollowers(ch);
+				if (chTotal > 0) {
+					distSegments.push({
+						id: ch.id,
+						name: ch.name,
+						color: ch.color,
+						value: chTotal,
+						onClick: () => {
+							this.selectedChannelId = ch.id;
+							this.selectedStatsSocialId = null;
+							this.renderBoard();
+						},
+					});
+				}
+			}
+		}
+
+		const distWrap = heroCard.createDiv({ cls: "cs-dist-section" });
+		if (distSegments.length === 0 || totalFollowers <= 0) {
+			distWrap.createDiv({ text: t("statsDistributionEmpty"), cls: "cs-dist-empty" });
+		} else {
+			const bar = distWrap.createDiv({ cls: "cs-dist-bar" });
+			const legend = distWrap.createDiv({ cls: "cs-dist-legend" });
+
+			for (const seg of distSegments) {
+				const pct = (seg.value / totalFollowers) * 100;
+				const pctLabel = pct >= 1 ? `${Math.round(pct)}%` : "<1%";
+				const isDimmed = Boolean(selectedSocial && selectedSocial.id !== seg.id);
+
+				const segEl = bar.createDiv({
+					cls: `cs-dist-seg ${isDimmed ? "cs-dist-dimmed" : ""}`,
+					attr: { title: `${seg.name}: ${formatFullNumber(seg.value)} (${pctLabel})` },
+				});
+				segEl.style.width = `${Math.max(pct, 1.5)}%`;
+				segEl.style.backgroundColor = seg.color;
+				segEl.addEventListener("click", seg.onClick);
+
+				const legItem = legend.createDiv({
+					cls: `cs-dist-legend-item ${isDimmed ? "cs-dist-dimmed" : ""}`,
+				});
+				const legDot = legItem.createSpan({ cls: "cs-channel-dot" });
+				legDot.style.backgroundColor = seg.color;
+				legItem.createSpan({ text: seg.name, cls: "cs-dist-legend-name" });
+				legItem.createSpan({ text: pctLabel, cls: "cs-dist-legend-pct" });
+				legItem.addEventListener("click", seg.onClick);
+			}
+		}
+
+		// Middle Grid: Channel summary cards (All) OR Social network cards (Channel)
+		if (!activeChannel) {
+			const brandGrid = panel.createDiv({ cls: "cs-stats-brands-grid" });
+			const visibleChannels = channels.filter(
+				(ch) => !this.searchQuery || ch.name.toLowerCase().includes(this.searchQuery)
+			);
+			for (const ch of visibleChannels) {
+				const chTotal = getChannelTotalFollowers(ch);
+				const activeSocs = (ch.socials || []).filter((s) => s.followers > 0);
+				const card = brandGrid.createDiv({ cls: "cs-stats-brand-card" });
+
+				const cardTop = card.createDiv({ cls: "cs-stats-brand-top" });
+				const dot = cardTop.createSpan({ cls: "cs-channel-dot" });
+				dot.style.backgroundColor = ch.color;
+				cardTop.createSpan({ text: ch.name, cls: "cs-stats-brand-name" });
+
+				card.createDiv({
+					text: formatFullNumber(chTotal),
+					cls: "cs-stats-brand-total",
+				});
+
+				const cardBottom = card.createDiv({ cls: "cs-stats-brand-footer" });
+				cardBottom.createSpan({
+					text: `${activeSocs.length} ${t("statsActiveNetworks")}`,
+					cls: "cs-stats-brand-meta",
+				});
+				const dotsWrap = cardBottom.createDiv({ cls: "cs-stats-brand-dots" });
+				for (const s of activeSocs.slice(0, 6)) {
+					const sd = dotsWrap.createSpan({
+						cls: "cs-mini-dot",
+						attr: { title: `${s.name}: ${formatFullNumber(s.followers)}` },
+					});
+					sd.style.backgroundColor = s.color;
+				}
+
+				card.addEventListener("click", () => {
+					this.selectedChannelId = ch.id;
+					this.selectedStatsSocialId = null;
+					this.renderBoard();
+				});
+			}
+		} else {
+			const socialsGrid = panel.createDiv({ cls: "cs-socials-grid" });
+			const visibleSocials = channelSocials.filter(
+				(s) => !this.searchQuery || s.name.toLowerCase().includes(this.searchQuery)
+			);
+
+			for (const soc of visibleSocials) {
+				const isSelected = selectedSocial?.id === soc.id;
+				const card = socialsGrid.createDiv({
+					cls: `cs-social-card ${isSelected ? "cs-social-card-selected" : ""}`,
+					attr: { title: t("statsClickToFilter") },
+				});
+				card.setCssProps({ "--cs-social-color": soc.color });
+
+				// Card Header
+				const cardTop = card.createDiv({ cls: "cs-social-card-top" });
+				const idGroup = cardTop.createDiv({ cls: "cs-social-identity" });
+				const iconBox = idGroup.createSpan({ cls: "cs-social-icon-wrap" });
+				iconBox.style.color = soc.color;
+				iconBox.style.backgroundColor = `${soc.color}22`;
+				renderSocialPlatformIcon(iconBox, soc.platformKey);
+				idGroup.createSpan({ text: soc.name, cls: "cs-social-name" });
+
+				const cardBtns = cardTop.createDiv({ cls: "cs-social-actions" });
+				const histBtn = cardBtns.createEl("button", {
+					cls: "cs-icon-btn",
+					attr: { "aria-label": t("statsSocialHistory"), title: t("statsSocialHistory") },
+				});
+				setIcon(histBtn, "calendar-clock");
+				histBtn.addEventListener("click", (e) => {
+					e.stopPropagation();
+					if (!activeChannel) return;
+					new SocialHistoryModal(this.app, this.plugin, activeChannel, soc.id).open();
+				});
+
+				const delBtn = cardBtns.createEl("button", {
+					cls: "cs-icon-btn cs-icon-btn-danger",
+					attr: { "aria-label": t("statsDeleteSocial"), title: t("statsDeleteSocial") },
+				});
+				setIcon(delBtn, "trash-2");
+				delBtn.addEventListener("click", (e) => {
+					e.stopPropagation();
+					if (!activeChannel) return;
+					activeChannel.socials = (activeChannel.socials || []).filter((item) => item.id !== soc.id);
+					if (this.selectedStatsSocialId === soc.id) {
+						this.selectedStatsSocialId = null;
+					}
+					void this.plugin.saveSettings().then(() => this.renderBoard());
+				});
+
+				// Editable Followers Input
+				const inputWrap = card.createDiv({ cls: "cs-social-input-wrap" });
+				const countInput = inputWrap.createEl("input", {
+					type: "text",
+					placeholder: t("statsFollowersPlaceholder"),
+					cls: "cs-social-count-input",
+				});
+				countInput.value = soc.followers > 0 ? formatFullNumber(soc.followers) : "";
+
+				countInput.addEventListener("click", (e) => e.stopPropagation());
+				countInput.addEventListener("focus", () => {
+					countInput.value = soc.followers > 0 ? String(soc.followers) : "";
+					countInput.select();
+				});
+				countInput.addEventListener("keydown", (e) => {
+					if (e.key === "Enter") {
+						e.preventDefault();
+						countInput.blur();
+					} else if (e.key === "Escape") {
+						countInput.value = soc.followers > 0 ? formatFullNumber(soc.followers) : "";
+						countInput.blur();
+					}
+				});
+				countInput.addEventListener("blur", () => {
+					const raw = countInput.value.trim();
+					if (!raw) {
+						if (soc.followers === 0) {
+							countInput.value = "";
+							return;
+						}
+						upsertFollowerHistory(soc, getTodayDateKey(), 0);
+						void this.plugin.saveSettings().then(() => this.renderBoard());
+						return;
+					}
+					const parsed = parseFollowerInput(raw);
+					if (parsed === null) {
+						new Notice(t("addSocialInvalidCount"));
+						countInput.value = soc.followers > 0 ? formatFullNumber(soc.followers) : "";
+						return;
+					}
+					const todayKey = getTodayDateKey();
+					const hasToday = (soc.history || []).some((h) => h.date === todayKey && h.count === parsed);
+					if (parsed === soc.followers && (hasToday || parsed === 0)) {
+						countInput.value = soc.followers > 0 ? formatFullNumber(soc.followers) : "";
+						return;
+					}
+					upsertFollowerHistory(soc, todayKey, parsed);
+					void this.plugin.saveSettings().then(() => this.renderBoard());
+				});
+
+				// Card Footer (Share %, Delta, Mini Sparkline, Updated date)
+				const cardBottom = card.createDiv({ cls: "cs-social-card-footer" });
+				const leftMeta = cardBottom.createDiv({ cls: "cs-social-meta-left" });
+				if (totalFollowers > 0 && soc.followers > 0) {
+					const share = Math.round((soc.followers / totalFollowers) * 100);
+					leftMeta.createSpan({ text: `${share}%`, cls: "cs-social-share-pill" });
+				}
+				const hist = soc.history || [];
+				if (hist.length >= 2) {
+					const diff = hist[hist.length - 1].count - hist[hist.length - 2].count;
+					if (diff !== 0) {
+						const sign = diff > 0 ? "+" : "";
+						leftMeta.createSpan({
+							text: `${sign}${formatCompactNumber(diff)}`,
+							cls: `cs-delta-pill cs-delta-sm ${diff > 0 ? "cs-delta-up" : "cs-delta-down"}`,
+						});
+					}
+				}
+				const lastEntry = hist[hist.length - 1];
+				leftMeta.createSpan({
+					text: lastEntry ? formatShortDate(lastEntry.date) : t("statsNoDateYet"),
+					cls: "cs-social-updated",
+				});
+
+				if (hist.length >= 2) {
+					const sparkWrap = cardBottom.createDiv({ cls: "cs-social-sparkline" });
+					this.renderMiniSparkline(sparkWrap, hist.slice(-10), soc.color);
+				}
+
+				card.addEventListener("click", () => {
+					this.selectedStatsSocialId = isSelected ? null : soc.id;
+					this.renderBoard();
+				});
+			}
+
+			// "+ Añadir red" card
+			const addCard = socialsGrid.createEl("button", { cls: "cs-social-add-card" });
+			const plusIcon = addCard.createSpan({ cls: "cs-social-add-icon" });
+			setIcon(plusIcon, "plus");
+			addCard.createSpan({ text: t("statsAddSocial") });
+			addCard.addEventListener("click", () => {
+				if (!activeChannel) return;
+				new AddSocialModal(this.app, this.plugin, activeChannel).open();
+			});
+		}
+
+		// Growth Curve Chart Card
+		const chartCard = panel.createDiv({ cls: "cs-chart-card" });
+		const chartHeader = chartCard.createDiv({ cls: "cs-chart-header" });
+		const chartTitleGroup = chartHeader.createDiv({ cls: "cs-chart-title-group" });
+		chartTitleGroup.createEl("h4", { text: t("statsGrowthTitle"), cls: "cs-chart-title" });
+
+		if (selectedSocial) {
+			const filterPill = chartTitleGroup.createEl("button", {
+				cls: "cs-chart-filter-pill",
+				attr: { title: t("statsClearFilter") },
+			});
+			const pillDot = filterPill.createSpan({ cls: "cs-channel-dot" });
+			pillDot.style.backgroundColor = selectedSocial.color;
+			filterPill.createSpan({ text: selectedSocial.name });
+			const clearX = filterPill.createSpan({ cls: "cs-chart-filter-clear" });
+			setIcon(clearX, "x");
+			filterPill.addEventListener("click", () => {
+				this.selectedStatsSocialId = null;
+				this.renderBoard();
+			});
+		} else {
+			chartTitleGroup.createSpan({
+				text: t("statsFilterTotal"),
+				cls: "cs-metric-pill",
+			});
+		}
+
+		const rangeGroup = chartHeader.createDiv({ cls: "cs-chart-range-group" });
+		const ranges: Array<{ key: StatsRange; label: string }> = [
+			{ key: "30d", label: t("statsRange30d") },
+			{ key: "90d", label: t("statsRange90d") },
+			{ key: "all", label: t("statsRangeAll") },
+		];
+		for (const r of ranges) {
+			const btn = rangeGroup.createEl("button", {
+				text: r.label,
+				cls: `cs-chart-range-btn ${this.statsRange === r.key ? "cs-active" : ""}`,
+			});
+			btn.addEventListener("click", () => {
+				this.statsRange = r.key;
+				this.renderBoard();
+			});
+		}
+
+		const chartTargetSocials = selectedSocial ? [selectedSocial] : allScopeSocials;
+		const chartSeries = buildAggregatedSeries(chartTargetSocials, this.statsRange);
+		const chartAccent = selectedSocial
+			? selectedSocial.color
+			: activeChannel
+				? activeChannel.color
+				: "#8b5cf6";
+
+		const chartBody = chartCard.createDiv({ cls: "cs-chart-wrap" });
+		this.renderGrowthChartSvg(chartBody, chartSeries, chartAccent);
+	}
+
+	private renderMiniSparkline(container: HTMLElement, points: FollowerHistoryEntry[], color: string): void {
+		if (points.length < 2) return;
+		const w = 52;
+		const h = 18;
+		const pad = 2;
+		const values = points.map((p) => p.count);
+		const minV = Math.min(...values);
+		const maxV = Math.max(...values);
+		const span = maxV - minV || 1;
+
+		const coords = points.map((p, idx) => {
+			const x = pad + (idx / (points.length - 1)) * (w - pad * 2);
+			const y = h - pad - ((p.count - minV) / span) * (h - pad * 2);
+			return `${x.toFixed(1)},${y.toFixed(1)}`;
+		});
+
+		const svg = document.createElementNS(SVG_NS, "svg");
+		svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+		svg.setAttribute("width", String(w));
+		svg.setAttribute("height", String(h));
+
+		const poly = document.createElementNS(SVG_NS, "polyline");
+		poly.setAttribute("fill", "none");
+		poly.setAttribute("stroke", color);
+		poly.setAttribute("stroke-width", "1.75");
+		poly.setAttribute("stroke-linecap", "round");
+		poly.setAttribute("stroke-linejoin", "round");
+		poly.setAttribute("points", coords.join(" "));
+		svg.appendChild(poly);
+		container.appendChild(svg);
+	}
+
+	private renderGrowthChartSvg(
+		container: HTMLElement,
+		series: FollowerHistoryEntry[],
+		accentColor: string
+	): void {
+		if (series.length === 0) {
+			container.createDiv({ text: t("statsChartEmpty"), cls: "cs-chart-empty" });
+			return;
+		}
+
+		const width = 720;
+		const height = 210;
+		const padL = 54;
+		const padR = 20;
+		const padT = 18;
+		const padB = 30;
+		const plotW = width - padL - padR;
+		const plotH = height - padT - padB;
+
+		const values = series.map((p) => p.count);
+		const rawMin = Math.min(...values);
+		const rawMax = Math.max(...values);
+		let minY = rawMin;
+		let maxY = rawMax;
+		if (maxY === minY) {
+			const padVal = Math.max(10, Math.round(maxY * 0.15));
+			minY = Math.max(0, minY - padVal);
+			maxY = maxY + padVal;
+		} else {
+			const margin = (maxY - minY) * 0.12;
+			minY = Math.max(0, Math.floor(minY - margin));
+			maxY = Math.ceil(maxY + margin);
+		}
+		const ySpan = maxY - minY || 1;
+
+		const coords = series.map((pt, idx) => {
+			const x =
+				series.length === 1
+					? padL + plotW / 2
+					: padL + (idx / (series.length - 1)) * plotW;
+			const y = padT + plotH - ((pt.count - minY) / ySpan) * plotH;
+			return { x, y, pt };
+		});
+
+		const svg = document.createElementNS(SVG_NS, "svg");
+		svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+		svg.classList.add("cs-chart-svg");
+
+		const gradId = `cs-grad-${Math.random().toString(36).slice(2, 8)}`;
+		const defs = document.createElementNS(SVG_NS, "defs");
+		const grad = document.createElementNS(SVG_NS, "linearGradient");
+		grad.setAttribute("id", gradId);
+		grad.setAttribute("x1", "0");
+		grad.setAttribute("y1", "0");
+		grad.setAttribute("x2", "0");
+		grad.setAttribute("y2", "1");
+		const stop1 = document.createElementNS(SVG_NS, "stop");
+		stop1.setAttribute("offset", "0%");
+		stop1.setAttribute("stop-color", accentColor);
+		stop1.setAttribute("stop-opacity", "0.28");
+		const stop2 = document.createElementNS(SVG_NS, "stop");
+		stop2.setAttribute("offset", "100%");
+		stop2.setAttribute("stop-color", accentColor);
+		stop2.setAttribute("stop-opacity", "0.0");
+		grad.appendChild(stop1);
+		grad.appendChild(stop2);
+		defs.appendChild(grad);
+		svg.appendChild(defs);
+
+		// Horizontal gridlines & Y labels
+		const ticks = 4;
+		for (let i = 0; i <= ticks; i++) {
+			const ratio = i / ticks;
+			const y = padT + plotH - ratio * plotH;
+			const val = Math.round(minY + ratio * ySpan);
+
+			const line = document.createElementNS(SVG_NS, "line");
+			line.setAttribute("x1", String(padL));
+			line.setAttribute("y1", y.toFixed(1));
+			line.setAttribute("x2", String(width - padR));
+			line.setAttribute("y2", y.toFixed(1));
+			line.classList.add("cs-chart-gridline");
+			svg.appendChild(line);
+
+			const lbl = document.createElementNS(SVG_NS, "text");
+			lbl.setAttribute("x", String(padL - 8));
+			lbl.setAttribute("y", (y + 3.5).toFixed(1));
+			lbl.setAttribute("text-anchor", "end");
+			lbl.classList.add("cs-chart-axis-label");
+			lbl.textContent = formatCompactNumber(val);
+			svg.appendChild(lbl);
+		}
+
+		// Monotone cubic Hermite spline path so the curve never overshoots
+		if (coords.length >= 2) {
+			const n = coords.length;
+			const slopes: number[] = [];
+			for (let i = 0; i < n - 1; i++) {
+				const dx = coords[i + 1].x - coords[i].x || 1;
+				slopes.push((coords[i + 1].y - coords[i].y) / dx);
+			}
+			const tangents: number[] = [slopes[0]];
+			for (let i = 1; i < n - 1; i++) {
+				if (slopes[i - 1] * slopes[i] <= 0) {
+					tangents.push(0);
+				} else {
+					tangents.push((slopes[i - 1] + slopes[i]) / 2);
+				}
+			}
+			tangents.push(slopes[n - 2]);
+
+			let linePath = `M ${coords[0].x.toFixed(2)} ${coords[0].y.toFixed(2)}`;
+			for (let i = 0; i < n - 1; i++) {
+				const p0 = coords[i];
+				const p1 = coords[i + 1];
+				const dx = (p1.x - p0.x) / 3;
+				const cp1x = p0.x + dx;
+				const cp1y = Math.min(padT + plotH, Math.max(padT, p0.y + tangents[i] * dx));
+				const cp2x = p1.x - dx;
+				const cp2y = Math.min(padT + plotH, Math.max(padT, p1.y - tangents[i + 1] * dx));
+				linePath += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(
+					2
+				)}, ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`;
+			}
+
+			const areaPath = `${linePath} L ${coords[n - 1].x.toFixed(2)} ${(padT + plotH).toFixed(
+				2
+			)} L ${coords[0].x.toFixed(2)} ${(padT + plotH).toFixed(2)} Z`;
+
+			const areaEl = document.createElementNS(SVG_NS, "path");
+			areaEl.setAttribute("d", areaPath);
+			areaEl.setAttribute("fill", `url(#${gradId})`);
+			svg.appendChild(areaEl);
+
+			const strokeEl = document.createElementNS(SVG_NS, "path");
+			strokeEl.setAttribute("d", linePath);
+			strokeEl.setAttribute("fill", "none");
+			strokeEl.setAttribute("stroke", accentColor);
+			strokeEl.setAttribute("stroke-width", "2.5");
+			strokeEl.setAttribute("stroke-linecap", "round");
+			strokeEl.setAttribute("stroke-linejoin", "round");
+			svg.appendChild(strokeEl);
+		}
+
+		// X-axis labels (up to 6 evenly spaced)
+		const maxXLabels = Math.min(6, coords.length);
+		const labelIndices = new Set<number>();
+		if (coords.length <= maxXLabels) {
+			coords.forEach((_, idx) => labelIndices.add(idx));
+		} else {
+			for (let i = 0; i < maxXLabels; i++) {
+				labelIndices.add(Math.round((i / (maxXLabels - 1)) * (coords.length - 1)));
+			}
+		}
+		for (const idx of labelIndices) {
+			const c = coords[idx];
+			const xLbl = document.createElementNS(SVG_NS, "text");
+			xLbl.setAttribute("x", c.x.toFixed(1));
+			xLbl.setAttribute("y", String(height - 8));
+			xLbl.setAttribute("text-anchor", "middle");
+			xLbl.classList.add("cs-chart-axis-label");
+			xLbl.textContent = formatShortDate(c.pt.date);
+			svg.appendChild(xLbl);
+		}
+
+		// Crosshair & Tooltip
+		const crosshair = document.createElementNS(SVG_NS, "line");
+		crosshair.setAttribute("y1", String(padT));
+		crosshair.setAttribute("y2", String(padT + plotH));
+		crosshair.classList.add("cs-chart-crosshair", "cs-hidden");
+		svg.appendChild(crosshair);
+
+		const tooltip = container.createDiv({ cls: "cs-chart-tooltip cs-hidden" });
+
+		coords.forEach((c, idx) => {
+			const dot = document.createElementNS(SVG_NS, "circle");
+			dot.setAttribute("cx", c.x.toFixed(1));
+			dot.setAttribute("cy", c.y.toFixed(1));
+			dot.setAttribute("r", coords.length === 1 ? "6" : "3.5");
+			dot.setAttribute("fill", accentColor);
+			dot.classList.add("cs-chart-point");
+			svg.appendChild(dot);
+
+			const hit = document.createElementNS(SVG_NS, "circle");
+			hit.setAttribute("cx", c.x.toFixed(1));
+			hit.setAttribute("cy", c.y.toFixed(1));
+			hit.setAttribute("r", "15");
+			hit.setAttribute("fill", "transparent");
+			hit.classList.add("cs-chart-hit");
+
+			hit.addEventListener("mouseenter", () => {
+				dot.setAttribute("r", "6");
+				crosshair.setAttribute("x1", c.x.toFixed(1));
+				crosshair.setAttribute("x2", c.x.toFixed(1));
+				crosshair.classList.remove("cs-hidden");
+
+				tooltip.empty();
+				tooltip.createDiv({ text: formatShortDate(c.pt.date), cls: "cs-chart-tooltip-date" });
+				tooltip.createDiv({ text: formatFullNumber(c.pt.count), cls: "cs-chart-tooltip-val" });
+				if (idx > 0) {
+					const diff = c.pt.count - coords[idx - 1].pt.count;
+					if (diff !== 0) {
+						const sign = diff > 0 ? "+" : "";
+						tooltip.createDiv({
+							text: `${sign}${formatFullNumber(diff)}`,
+							cls: `cs-chart-tooltip-delta ${diff > 0 ? "cs-delta-up" : "cs-delta-down"}`,
+						});
+					}
+				}
+
+				const pctX = (c.x / width) * 100;
+				const pctY = (c.y / height) * 100;
+				tooltip.style.left = `${Math.min(82, Math.max(18, pctX))}%`;
+				tooltip.style.top = `${Math.max(8, pctY - 12)}%`;
+				tooltip.removeClass("cs-hidden");
+			});
+
+			hit.addEventListener("mouseleave", () => {
+				dot.setAttribute("r", coords.length === 1 ? "6" : "3.5");
+				crosshair.classList.add("cs-hidden");
+				tooltip.addClass("cs-hidden");
+			});
+
+			svg.appendChild(hit);
+		});
+
+		container.appendChild(svg);
+		if (series.length === 1) {
+			container.createDiv({ text: t("statsChartSinglePoint"), cls: "cs-chart-hint" });
+		}
+	}
 }
 
 // ─── COMPLETE CARD MODAL (PICK CHANNEL -> TABLAS) ───
@@ -1797,7 +2940,12 @@ class CompleteCardModal extends Modal {
 			const name = newChInput.value.trim();
 			if (!name) return null;
 			const color = CHANNEL_COLORS[this.plugin.settings.channels.length % CHANNEL_COLORS.length];
-			const newCh: CreatorChannel = { id: generateId("ch"), name, color };
+			const newCh: CreatorChannel = {
+				id: generateId("ch"),
+				name,
+				color,
+				socials: createDefaultSocials(),
+			};
 			this.plugin.settings.channels.push(newCh);
 			this.selectedChannelId = newCh.id;
 			newChInput.value = "";
@@ -2274,5 +3422,299 @@ class CreatorStudioSettingTab extends PluginSettingTab {
 						})();
 					})
 			);
+	}
+}
+
+// ─── ADD SOCIAL NETWORK MODAL (STATS) ───
+class AddSocialModal extends Modal {
+	plugin: CreatorStudioPlugin;
+	channel: CreatorChannel;
+	private nameValue = "";
+	private selectedColor = SOCIAL_COLOR_SWATCHES[0];
+	private initialFollowersRaw = "";
+
+	constructor(app: App, plugin: CreatorStudioPlugin, channel: CreatorChannel) {
+		super(app);
+		this.plugin = plugin;
+		this.channel = channel;
+	}
+
+	onOpen(): void {
+		const { contentEl } = this;
+		contentEl.empty();
+		contentEl.addClass("cs-modal");
+
+		contentEl.createEl("h2", { text: t("addSocialTitle"), cls: "cs-modal-title" });
+
+		// Quick presets
+		const presetsWrap = contentEl.createDiv({ cls: "cs-modal-presets-wrap" });
+		presetsWrap.createDiv({ text: t("addSocialPresets"), cls: "cs-modal-sublabel" });
+		const presetRow = presetsWrap.createDiv({ cls: "cs-preset-chips" });
+
+		let nameInputEl: HTMLInputElement | null = null;
+		const swatchEls: HTMLElement[] = [];
+
+		const highlightSwatch = (color: string) => {
+			this.selectedColor = color;
+			swatchEls.forEach((el) => {
+				if (el.dataset.color === color) {
+					el.addClass("cs-selected");
+				} else {
+					el.removeClass("cs-selected");
+				}
+			});
+		};
+
+		for (const preset of CUSTOM_SOCIAL_PRESETS) {
+			const chip = presetRow.createEl("button", {
+				text: preset.name,
+				cls: "cs-filter-chip",
+			});
+			chip.addEventListener("click", () => {
+				this.nameValue = preset.name;
+				if (nameInputEl) {
+					nameInputEl.value = preset.name;
+				}
+				highlightSwatch(preset.color);
+			});
+		}
+
+		new Setting(contentEl).setName(t("addSocialName")).addText((text) => {
+			nameInputEl = text.inputEl;
+			text
+				.setPlaceholder(t("addSocialNamePlaceholder"))
+				.setValue(this.nameValue)
+				.onChange((val) => {
+					this.nameValue = val;
+				});
+		});
+
+		const colorSetting = new Setting(contentEl).setName(t("addSocialColor"));
+		const swatchesWrap = colorSetting.controlEl.createDiv({ cls: "cs-color-swatches" });
+		for (const color of SOCIAL_COLOR_SWATCHES) {
+			const sw = swatchesWrap.createEl("button", {
+				cls: `cs-color-swatch ${this.selectedColor === color ? "cs-selected" : ""}`,
+				attr: { "aria-label": color },
+			});
+			sw.dataset.color = color;
+			sw.style.backgroundColor = color;
+			sw.addEventListener("click", () => highlightSwatch(color));
+			swatchEls.push(sw);
+		}
+
+		new Setting(contentEl).setName(t("addSocialInitial")).addText((text) =>
+			text
+				.setPlaceholder("0")
+				.setValue(this.initialFollowersRaw)
+				.onChange((val) => {
+					this.initialFollowersRaw = val;
+				})
+		);
+
+		const footer = contentEl.createDiv({ cls: "cs-modal-footer" });
+		footer.createDiv();
+		const right = footer.createDiv({ cls: "cs-modal-footer-right" });
+		const cancelBtn = right.createEl("button", {
+			text: t("cancel"),
+			cls: "cs-btn cs-btn-ghost",
+		});
+		cancelBtn.addEventListener("click", () => this.close());
+
+		const saveBtn = right.createEl("button", {
+			text: t("addSocialSubmit"),
+			cls: "cs-btn cs-btn-primary",
+		});
+		saveBtn.addEventListener("click", () => {
+			void (async () => {
+				const name = this.nameValue.trim();
+				if (!name) {
+					new Notice(t("addSocialNameRequired"));
+					return;
+				}
+				let initialCount = 0;
+				if (this.initialFollowersRaw.trim()) {
+					const parsed = parseFollowerInput(this.initialFollowersRaw);
+					if (parsed === null) {
+						new Notice(t("addSocialInvalidCount"));
+						return;
+					}
+					initialCount = parsed;
+				}
+				ensureChannelSocials(this.channel);
+				const newSoc: SocialAccount = {
+					id: generateId("soc"),
+					platformKey: "custom",
+					name,
+					color: this.selectedColor,
+					followers: initialCount,
+					history: initialCount > 0 ? [{ date: getTodayDateKey(), count: initialCount }] : [],
+					isDefault: false,
+				};
+				this.channel.socials!.push(newSoc);
+				await this.plugin.saveSettings();
+				this.plugin.refreshAllViews();
+				new Notice(t("statsSocialAdded", { name }));
+				this.close();
+			})();
+		});
+	}
+
+	onClose(): void {
+		this.contentEl.empty();
+	}
+}
+
+// ─── SOCIAL FOLLOWER HISTORY MODAL (STATS) ───
+class SocialHistoryModal extends Modal {
+	plugin: CreatorStudioPlugin;
+	channel: CreatorChannel;
+	selectedSocialId: string;
+	private listHostEl: HTMLElement | null = null;
+
+	constructor(
+		app: App,
+		plugin: CreatorStudioPlugin,
+		channel: CreatorChannel,
+		initialSocialId?: string
+	) {
+		super(app);
+		this.plugin = plugin;
+		this.channel = channel;
+		ensureChannelSocials(channel);
+		const socials = channel.socials || [];
+		this.selectedSocialId =
+			initialSocialId && socials.some((s) => s.id === initialSocialId)
+				? initialSocialId
+				: socials[0]?.id || "";
+	}
+
+	onOpen(): void {
+		const { contentEl } = this;
+		contentEl.empty();
+		contentEl.addClass("cs-modal");
+		contentEl.addClass("cs-history-modal");
+
+		contentEl.createEl("h2", {
+			text: `${t("historyModalTitle")} · ${this.channel.name}`,
+			cls: "cs-modal-title",
+		});
+
+		const socials = this.channel.socials || [];
+		if (socials.length === 0) {
+			contentEl.createDiv({ text: t("historyEmpty"), cls: "cs-empty-slot" });
+			return;
+		}
+
+		new Setting(contentEl).setName(t("historySelectNetwork")).addDropdown((dd) => {
+			for (const s of socials) {
+				dd.addOption(s.id, s.name);
+			}
+			dd.setValue(this.selectedSocialId);
+			dd.onChange((val) => {
+				this.selectedSocialId = val;
+				this.renderHistoryList();
+			});
+		});
+
+		// Add / update date entry row
+		const formCard = contentEl.createDiv({ cls: "cs-history-form" });
+		const dateInput = formCard.createEl("input", {
+			type: "date",
+			cls: "cs-inline-input cs-history-date-input",
+		});
+		dateInput.value = getTodayDateKey();
+
+		const countInput = formCard.createEl("input", {
+			type: "text",
+			placeholder: t("historyCount"),
+			cls: "cs-inline-input",
+		});
+
+		const saveBtn = formCard.createEl("button", {
+			text: t("historySaveBtn"),
+			cls: "cs-btn cs-btn-primary cs-btn-sm",
+		});
+
+		const submitEntry = async () => {
+			const soc = (this.channel.socials || []).find((s) => s.id === this.selectedSocialId);
+			if (!soc) return;
+			const dateVal = dateInput.value.trim();
+			if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) return;
+			const parsed = parseFollowerInput(countInput.value);
+			if (parsed === null) {
+				new Notice(t("addSocialInvalidCount"));
+				return;
+			}
+			upsertFollowerHistory(soc, dateVal, parsed);
+			countInput.value = "";
+			await this.plugin.saveSettings();
+			this.plugin.refreshAllViews();
+			this.renderHistoryList();
+			new Notice(t("statsHistorySaved"));
+		};
+
+		saveBtn.addEventListener("click", () => void submitEntry());
+		countInput.addEventListener("keydown", (e) => {
+			if (e.key === "Enter") {
+				e.preventDefault();
+				void submitEntry();
+			}
+		});
+
+		this.listHostEl = contentEl.createDiv({ cls: "cs-history-list" });
+		this.renderHistoryList();
+	}
+
+	private renderHistoryList(): void {
+		const host = this.listHostEl;
+		if (!host) return;
+		host.empty();
+
+		const soc = (this.channel.socials || []).find((s) => s.id === this.selectedSocialId);
+		const hist = [...(soc?.history || [])].sort((a, b) => a.date.localeCompare(b.date));
+		if (!soc || hist.length === 0) {
+			host.createDiv({ text: t("historyEmpty"), cls: "cs-empty-slot" });
+			return;
+		}
+
+		// Show newest first while computing delta against chronological predecessor
+		for (let i = hist.length - 1; i >= 0; i--) {
+			const entry = hist[i];
+			const prev = i > 0 ? hist[i - 1] : null;
+			const row = host.createDiv({ cls: "cs-history-row" });
+
+			row.createSpan({ text: formatShortDate(entry.date), cls: "cs-history-row-date" });
+			row.createSpan({ text: entry.date, cls: "cs-history-row-iso" });
+			row.createSpan({ text: formatFullNumber(entry.count), cls: "cs-history-row-count" });
+
+			if (prev) {
+				const diff = entry.count - prev.count;
+				if (diff !== 0) {
+					const sign = diff > 0 ? "+" : "";
+					row.createSpan({
+						text: `${sign}${formatCompactNumber(diff)}`,
+						cls: `cs-delta-pill cs-delta-sm ${diff > 0 ? "cs-delta-up" : "cs-delta-down"}`,
+					});
+				}
+			}
+
+			const delBtn = row.createEl("button", {
+				cls: "cs-icon-btn cs-icon-btn-danger",
+				attr: { "aria-label": t("historyDeleteEntry"), title: t("historyDeleteEntry") },
+			});
+			setIcon(delBtn, "trash-2");
+			delBtn.addEventListener("click", () => {
+				void (async () => {
+					removeFollowerHistory(soc, entry.date);
+					await this.plugin.saveSettings();
+					this.plugin.refreshAllViews();
+					this.renderHistoryList();
+				})();
+			});
+		}
+	}
+
+	onClose(): void {
+		this.contentEl.empty();
 	}
 }
