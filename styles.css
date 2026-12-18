@@ -364,6 +364,35 @@
 	color: #34d399;
 }
 
+.cs-badge-streams {
+	background: rgba(236, 72, 153, 0.16);
+	color: #f472b6;
+}
+
+.cs-badge-dynamic {
+	background: color-mix(in srgb, var(--cs-badge-color, #6366f1) 18%, transparent);
+	color: var(--cs-badge-color, #818cf8);
+}
+
+.cs-settings-board-card {
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 12px;
+	padding: 10px 14px;
+	margin-bottom: 14px;
+	background: var(--background-secondary);
+}
+
+.cs-settings-board-card .setting-item {
+	border-top: 1px solid var(--background-modifier-border);
+	padding-top: 10px;
+	padding-bottom: 10px;
+}
+
+.cs-settings-board-card .setting-item:first-child {
+	border-top: none;
+	padding-top: 2px;
+}
+
 .cs-priority {
 	font-size: 0.68rem;
 	font-weight: 600;

@@ -85,7 +85,23 @@ const TRANSLATIONS: Record<"en" | "es", Record<string, string>> = {
 		colPackage: "PACKAGE",
 		colDesign: "DESIGN",
 		colPhotoEdit: "EDIT",
+		colIdea: "IDEA",
+		colOutline: "OUTLINE",
+		colLive: "LIVE",
+		colClips: "CLIPS",
 		formatPhotos: "Photos",
+		formatStreams: "Streams",
+		settingsTemplateName: "Default template",
+		settingsTemplateDesc: "Restore the default boards and columns (YouTube, Short, Carousel/Post, Photos, Streams) without deleting your cards.",
+		settingsApplyDefaultTemplate: "Apply default template",
+		settingsTemplateApplied: "Default template applied",
+		settingsBoardsHeading: "Kanban Boards & Columns",
+		settingsBoardsDesc: "Create custom formats/boards, edit titles, and configure independent columns for each board.",
+		settingsAddBoard: "Add board",
+		settingsNewBoardPlaceholder: "New board / format title...",
+		settingsBoardTitlePlaceholder: "Board title...",
+		settingsBoardRemoved: "Delete board",
+		settingsBoardAdded: "Board created",
 		scriptTemplateHook: "Hook (0-15s)",
 		scriptTemplateBody: "Core Value / Structure",
 		scriptTemplateCta: "Call to Action",
@@ -183,7 +199,23 @@ const TRANSLATIONS: Record<"en" | "es", Record<string, string>> = {
 		colPackage: "PACKAGE",
 		colDesign: "DISEÑAR",
 		colPhotoEdit: "EDICIÓN",
+		colIdea: "IDEA",
+		colOutline: "GUION / ESCALETA",
+		colLive: "EN VIVO",
+		colClips: "CLIPS",
 		formatPhotos: "Fotos",
+		formatStreams: "Streams",
+		settingsTemplateName: "Plantilla por defecto",
+		settingsTemplateDesc: "Carga o restaura los tableros y columnas por defecto (YouTube, Short, Carousel/Post, Fotos, Streams) sin borrar tus tarjetas.",
+		settingsApplyDefaultTemplate: "Usar plantilla por defecto",
+		settingsTemplateApplied: "Plantilla por defecto aplicada",
+		settingsBoardsHeading: "Tableros y Columnas del Kanban",
+		settingsBoardsDesc: "Crea tus propios formatos/tableros, edita sus títulos y personaliza las columnas independientes de cada uno.",
+		settingsAddBoard: "Añadir tablero",
+		settingsNewBoardPlaceholder: "Título del nuevo tablero / formato...",
+		settingsBoardTitlePlaceholder: "Título del tablero...",
+		settingsBoardRemoved: "Eliminar tablero",
+		settingsBoardAdded: "Tablero creado",
 		scriptTemplateHook: "Hook (0-15s)",
 		scriptTemplateBody: "Desarrollo / Estructura",
 		scriptTemplateCta: "Llamado a la Acción (CTA)",
@@ -235,7 +267,7 @@ function t(key: string, vars?: Record<string, string | number>): string {
 }
 
 // ─── DATA MODELS ───
-export type ContentFormat = "YouTube" | "Short" | "Carousel/Post" | "Fotos";
+export type ContentFormat = string;
 export type CardPriority = "High" | "Medium" | "Low";
 export type StudioSection = "kanban" | "planning" | "tables";
 export type WeekdayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
@@ -284,14 +316,72 @@ export interface PublishedItem {
 	comments: string;
 }
 
-const FORMAT_ORDER: ContentFormat[] = ["YouTube", "Short", "Carousel/Post", "Fotos"];
-
-function getFormatLabel(format: ContentFormat): string {
-	return format === "Fotos" ? t("formatPhotos") : format;
+export interface CreatorBoard {
+	id: string;
+	title: string;
+	color: string;
+	columns: CreatorColumn[];
 }
 
-function getFormatBadgeClass(format: ContentFormat): string {
-	switch (format) {
+function createDefaultBoards(): CreatorBoard[] {
+	return [
+		{
+			id: "YouTube",
+			title: "YouTube",
+			color: "#ef4444",
+			columns: [
+				{ id: "col-script", title: t("colScript") },
+				{ id: "col-record", title: t("colRecord") },
+				{ id: "col-edit", title: t("colEdit") },
+				{ id: "col-package", title: t("colPackage") },
+			],
+		},
+		{
+			id: "Short",
+			title: "Short",
+			color: "#8b5cf6",
+			columns: [
+				{ id: "col-script", title: t("colScript") },
+				{ id: "col-record", title: t("colRecord") },
+				{ id: "col-edit", title: t("colEdit") },
+				{ id: "col-package", title: t("colPackage") },
+			],
+		},
+		{
+			id: "Carousel/Post",
+			title: "Carousel/Post",
+			color: "#3b82f6",
+			columns: [
+				{ id: "col-design", title: t("colDesign") },
+				{ id: "col-package", title: t("colPackage") },
+			],
+		},
+		{
+			id: "Fotos",
+			title: t("formatPhotos"),
+			color: "#10b981",
+			columns: [
+				{ id: "col-design", title: t("colDesign") },
+				{ id: "col-package", title: t("colPackage") },
+				{ id: "col-photo-edit", title: t("colPhotoEdit") },
+			],
+		},
+		{
+			id: "Streams",
+			title: t("formatStreams"),
+			color: "#ec4899",
+			columns: [
+				{ id: "col-idea", title: t("colIdea") },
+				{ id: "col-outline", title: t("colOutline") },
+				{ id: "col-live", title: t("colLive") },
+				{ id: "col-clips", title: t("colClips") },
+			],
+		},
+	];
+}
+
+function getKnownBadgeClass(formatId: string): string {
+	switch (formatId) {
 		case "YouTube":
 			return "cs-badge-youtube";
 		case "Short":
@@ -300,45 +390,40 @@ function getFormatBadgeClass(format: ContentFormat): string {
 			return "cs-badge-carousel-post";
 		case "Fotos":
 			return "cs-badge-fotos";
-	}
-}
-
-function getColumnsForFormat(format: ContentFormat): CreatorColumn[] {
-	switch (format) {
-		case "Carousel/Post":
-			return [
-				{ id: "col-design", title: t("colDesign") },
-				{ id: "col-package", title: t("colPackage") },
-			];
-		case "Fotos":
-			return [
-				{ id: "col-design", title: t("colDesign") },
-				{ id: "col-package", title: t("colPackage") },
-				{ id: "col-photo-edit", title: t("colPhotoEdit") },
-			];
-		case "YouTube":
-		case "Short":
+		case "Streams":
+			return "cs-badge-streams";
 		default:
-			return [
-				{ id: "col-script", title: t("colScript") },
-				{ id: "col-record", title: t("colRecord") },
-				{ id: "col-edit", title: t("colEdit") },
-				{ id: "col-package", title: t("colPackage") },
-			];
+			return "cs-badge-dynamic";
 	}
 }
 
-function normalizeFormat(rawFormat: unknown): ContentFormat {
-	if (rawFormat === "Carousel" || rawFormat === "Post" || rawFormat === "Carousel/Post") {
+function applyBadgeStyle(el: HTMLElement, plugin: CreatorStudioPlugin, formatId: string): void {
+	const cls = getKnownBadgeClass(formatId);
+	el.addClass("cs-badge");
+	el.addClass(cls);
+	if (cls === "cs-badge-dynamic") {
+		el.setCssProps({ "--cs-badge-color": plugin.getFormatColor(formatId) });
+	}
+}
+
+function normalizeFormat(rawFormat: unknown, validBoardIds?: string[]): ContentFormat {
+	const raw = typeof rawFormat === "string" ? rawFormat.trim() : "";
+	if (raw === "Carousel" || raw === "Post" || raw === "Carousel/Post") {
 		return "Carousel/Post";
 	}
-	if (rawFormat === "Short") {
+	if (raw === "Short") {
 		return "Short";
 	}
-	if (rawFormat === "Fotos" || rawFormat === "Photos") {
+	if (raw === "Fotos" || raw === "Photos") {
 		return "Fotos";
 	}
-	return "YouTube";
+	if (raw === "Streams" || raw === "Stream") {
+		return "Streams";
+	}
+	if (raw && (!validBoardIds || validBoardIds.includes(raw))) {
+		return raw;
+	}
+	return validBoardIds?.[0] || "YouTube";
 }
 
 export interface PackagingChecklist {
@@ -371,6 +456,7 @@ export interface CreatorCard {
 
 export interface CreatorStudioSettings {
 	scriptsFolder: string;
+	boards: CreatorBoard[];
 	columns: CreatorColumn[];
 	cards: CreatorCard[];
 	weeklyPlan: WeeklyPlanItem[];
@@ -387,6 +473,7 @@ const DEFAULT_COLUMNS: CreatorColumn[] = [
 
 const DEFAULT_SETTINGS: CreatorStudioSettings = {
 	scriptsFolder: "Scripts",
+	boards: [],
 	columns: DEFAULT_COLUMNS,
 	cards: [],
 	weeklyPlan: [],
@@ -446,9 +533,74 @@ export default class CreatorStudioPlugin extends Plugin {
 		this.addSettingTab(new CreatorStudioSettingTab(this.app, this));
 	}
 
+	getBoards(): CreatorBoard[] {
+		if (!Array.isArray(this.settings.boards) || this.settings.boards.length === 0) {
+			this.settings.boards = createDefaultBoards();
+		}
+		return this.settings.boards;
+	}
+
+	getBoard(formatId: ContentFormat): CreatorBoard | undefined {
+		return this.getBoards().find((b) => b.id === formatId);
+	}
+
+	getFormatLabel(formatId: ContentFormat): string {
+		const board = this.getBoard(formatId);
+		if (board) return board.title;
+		if (formatId === "Fotos") return t("formatPhotos");
+		if (formatId === "Streams") return t("formatStreams");
+		return formatId;
+	}
+
+	getFormatColor(formatId: ContentFormat): string {
+		const board = this.getBoard(formatId);
+		if (board?.color) return board.color;
+		return CHANNEL_COLORS[0];
+	}
+
+	getColumnsForFormat(formatId: ContentFormat): CreatorColumn[] {
+		const board = this.getBoard(formatId) ?? this.getBoards()[0];
+		return board && board.columns.length > 0 ? board.columns : DEFAULT_COLUMNS;
+	}
+
+	remapOrphanedCards(): boolean {
+		const boards = this.getBoards();
+		const boardIds = boards.map((b) => b.id);
+		let changed = false;
+		for (const card of this.settings.cards) {
+			const normalizedFormat = normalizeFormat(card.format, boardIds);
+			if (card.format !== normalizedFormat) {
+				card.format = normalizedFormat;
+				changed = true;
+			}
+			const validCols = this.getColumnsForFormat(card.format);
+			if (!validCols.some((c) => c.id === card.columnId) && validCols.length > 0) {
+				card.columnId = validCols[0].id;
+				changed = true;
+			}
+		}
+		return changed;
+	}
+
 	async loadSettings(): Promise<void> {
 		const loaded = (await this.loadData()) as Partial<CreatorStudioSettings> | null;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded ?? {});
+		let migrated = false;
+		if (!Array.isArray(this.settings.boards) || this.settings.boards.length === 0) {
+			this.settings.boards = createDefaultBoards();
+			migrated = true;
+		} else {
+			for (const b of this.settings.boards) {
+				if (!Array.isArray(b.columns) || b.columns.length === 0) {
+					b.columns = DEFAULT_COLUMNS.map((c) => ({ ...c }));
+					migrated = true;
+				}
+				if (!b.color) {
+					b.color = CHANNEL_COLORS[0];
+					migrated = true;
+				}
+			}
+		}
 		if (!Array.isArray(this.settings.columns) || this.settings.columns.length === 0) {
 			this.settings.columns = DEFAULT_COLUMNS.map((c) => ({ ...c }));
 		}
@@ -464,18 +616,8 @@ export default class CreatorStudioPlugin extends Plugin {
 		if (!Array.isArray(this.settings.publishedItems)) {
 			this.settings.publishedItems = [];
 		}
-		let migrated = false;
-		for (const card of this.settings.cards) {
-			const normalizedFormat = normalizeFormat(card.format);
-			if (card.format !== normalizedFormat) {
-				card.format = normalizedFormat;
-				migrated = true;
-			}
-			const validCols = getColumnsForFormat(card.format);
-			if (!validCols.some((c) => c.id === card.columnId) && validCols.length > 0) {
-				card.columnId = validCols[0].id;
-				migrated = true;
-			}
+		if (this.remapOrphanedCards()) {
+			migrated = true;
 		}
 		if (migrated) {
 			await this.saveSettings();
@@ -588,12 +730,14 @@ export default class CreatorStudioPlugin extends Plugin {
 			const headingMatch = line.match(/^##\s+(.+?)\s*$/);
 			if (headingMatch) {
 				const headingName = headingMatch[1].trim();
-				let col = this.settings.columns.find(
+				const defaultBoard = this.getBoards()[0];
+				const targetCols = defaultBoard ? defaultBoard.columns : this.settings.columns;
+				let col = targetCols.find(
 					(c) => c.title.toLowerCase() === headingName.toLowerCase()
 				);
 				if (!col) {
 					col = { id: generateId("col"), title: headingName };
-					this.settings.columns.push(col);
+					targetCols.push(col);
 				}
 				currentColId = col.id;
 				continue;
@@ -624,7 +768,7 @@ export default class CreatorStudioPlugin extends Plugin {
 					id: generateId("card"),
 					columnId: currentColId,
 					title: rawTitle,
-					format: "YouTube",
+					format: this.getBoards()[0]?.id || "YouTube",
 					priority: "Medium",
 					targetDate: "",
 					hookIdeas: "",
@@ -726,9 +870,10 @@ class CreatorStudioView extends ItemView {
 			cls: "cs-btn cs-btn-primary",
 		});
 		newBtn.addEventListener("click", () => {
+			const boards = this.plugin.getBoards();
 			const initialFormat: ContentFormat =
-				this.formatFilter === "All" ? "YouTube" : this.formatFilter;
-			const firstCol = getColumnsForFormat(initialFormat)[0];
+				this.formatFilter === "All" ? (boards[0]?.id || "YouTube") : this.formatFilter;
+			const firstCol = this.plugin.getColumnsForFormat(initialFormat)[0];
 			if (!firstCol) return;
 			const newCard: CreatorCard = {
 				id: generateId("card"),
@@ -795,10 +940,23 @@ class CreatorStudioView extends ItemView {
 			cls: `cs-filter-group ${this.activeSection !== "kanban" ? "cs-hidden" : ""}`,
 		});
 		this.filterGroupEl = filterGroup;
-		const formats: Array<"All" | ContentFormat> = ["All", ...FORMAT_ORDER];
+		this.renderFilterChips();
+
+		this.boardHostEl = root.createDiv({ cls: "cs-board" });
+	}
+
+	private renderFilterChips(): void {
+		const filterGroup = this.filterGroupEl;
+		if (!filterGroup) return;
+		filterGroup.empty();
+		const boards = this.plugin.getBoards();
+		if (this.formatFilter !== "All" && !boards.some((b) => b.id === this.formatFilter)) {
+			this.formatFilter = "All";
+		}
+		const formats: Array<"All" | ContentFormat> = ["All", ...boards.map((b) => b.id)];
 		for (const fmt of formats) {
 			const chip = filterGroup.createEl("button", {
-				text: fmt === "All" ? t("allFormats") : getFormatLabel(fmt),
+				text: fmt === "All" ? t("allFormats") : this.plugin.getFormatLabel(fmt),
 				cls: `cs-filter-chip ${this.formatFilter === fmt ? "cs-active" : ""}`,
 			});
 			chip.addEventListener("click", () => {
@@ -809,12 +967,11 @@ class CreatorStudioView extends ItemView {
 				this.renderBoard();
 			});
 		}
-
-		this.boardHostEl = root.createDiv({ cls: "cs-board" });
 	}
 
 	renderBoard(): void {
 		if (!this.boardHostEl || !this.metricsHostEl) return;
+		this.renderFilterChips();
 
 		this.metricsHostEl.empty();
 		this.metricsHostEl.createSpan({
@@ -841,24 +998,23 @@ class CreatorStudioView extends ItemView {
 
 		if (this.formatFilter === "All") {
 			board.addClass("cs-board-all");
-			for (const format of FORMAT_ORDER) {
+			for (const b of this.plugin.getBoards()) {
+				const format = b.id;
 				const formatCards = this.plugin.settings.cards.filter((c) => c.format === format);
 				const sectionEl = board.createDiv({ cls: "cs-format-section" });
 				const sectionHeader = sectionEl.createDiv({ cls: "cs-format-section-header" });
-				sectionHeader.createSpan({
-					text: getFormatLabel(format),
-					cls: `cs-badge ${getFormatBadgeClass(format)}`,
-				});
+				const secBadge = sectionHeader.createSpan({ text: b.title });
+				applyBadgeStyle(secBadge, this.plugin, format);
 				sectionHeader.createSpan({
 					text: String(formatCards.length),
 					cls: "cs-column-count",
 				});
 				const rowEl = sectionEl.createDiv({ cls: "cs-format-kanban-row" });
-				this.renderKanbanColumns(rowEl, format, getColumnsForFormat(format));
+				this.renderKanbanColumns(rowEl, format, this.plugin.getColumnsForFormat(format));
 			}
 		} else {
 			board.removeClass("cs-board-all");
-			this.renderKanbanColumns(board, this.formatFilter, getColumnsForFormat(this.formatFilter));
+			this.renderKanbanColumns(board, this.formatFilter, this.plugin.getColumnsForFormat(this.formatFilter));
 		}
 	}
 
@@ -966,10 +1122,8 @@ class CreatorStudioView extends ItemView {
 				// Card Header (Format badge + Priority + Quick Actions)
 				const topRow = cardEl.createDiv({ cls: "cs-card-top" });
 				const badges = topRow.createDiv({ cls: "cs-card-badges" });
-				badges.createSpan({
-					text: getFormatLabel(card.format),
-					cls: `cs-badge ${getFormatBadgeClass(card.format)}`,
-				});
+				const cardBadge = badges.createSpan({ text: this.plugin.getFormatLabel(card.format) });
+				applyBadgeStyle(cardBadge, this.plugin, card.format);
 				badges.createSpan({
 					text: t(`priority${card.priority}`),
 					cls: `cs-priority cs-priority-${card.priority.toLowerCase()}`,
@@ -1268,10 +1422,8 @@ class CreatorStudioView extends ItemView {
 				});
 
 				const rowTop = pCard.createDiv({ cls: "cs-plan-card-top" });
-				rowTop.createSpan({
-					text: getFormatLabel(item.format),
-					cls: `cs-badge ${getFormatBadgeClass(item.format)}`,
-				});
+				const planBadge = rowTop.createSpan({ text: this.plugin.getFormatLabel(item.format) });
+				applyBadgeStyle(planBadge, this.plugin, item.format);
 				const rmBtn = rowTop.createEl("button", {
 					cls: "cs-icon-btn cs-icon-btn-danger",
 					attr: { "aria-label": t("deleteCard"), title: t("deleteCard") },
@@ -1291,13 +1443,16 @@ class CreatorStudioView extends ItemView {
 			const footerEl = colEl.createDiv({ cls: "cs-column-footer" });
 			if (this.activePlanDay === dayKey) {
 				const form = footerEl.createDiv({ cls: "cs-plan-inline-form" });
-				let selectedFmt: ContentFormat = "YouTube";
+				const boards = this.plugin.getBoards();
+				let selectedFmt: ContentFormat = boards[0]?.id || "YouTube";
 				const fmtRow = form.createDiv({ cls: "cs-plan-fmt-pills" });
-				for (const fmt of FORMAT_ORDER) {
+				for (const b of boards) {
+					const fmt = b.id;
 					const pill = fmtRow.createEl("button", {
-						text: getFormatLabel(fmt),
-						cls: `cs-badge ${getFormatBadgeClass(fmt)} cs-plan-fmt-btn ${selectedFmt === fmt ? "cs-selected" : ""}`,
+						text: b.title,
+						cls: `cs-plan-fmt-btn ${selectedFmt === fmt ? "cs-selected" : ""}`,
 					});
+					applyBadgeStyle(pill, this.plugin, fmt);
 					pill.addEventListener("click", () => {
 						selectedFmt = fmt;
 						fmtRow.querySelectorAll(".cs-plan-fmt-btn").forEach((el) => el.removeClass("cs-selected"));
@@ -1503,10 +1658,8 @@ class CreatorStudioView extends ItemView {
 				chBadge.style.color = ch.color;
 			}
 
-			row.createSpan({
-				text: getFormatLabel(item.format),
-				cls: `cs-badge ${getFormatBadgeClass(item.format)}`,
-			});
+			const tblBadge = row.createSpan({ text: this.plugin.getFormatLabel(item.format) });
+			applyBadgeStyle(tblBadge, this.plugin, item.format);
 
 			const mainCol = row.createDiv({ cls: "cs-published-main" });
 			mainCol.createDiv({ text: item.title, cls: "cs-published-title" });
@@ -1588,10 +1741,8 @@ class CompleteCardModal extends Modal {
 		contentEl.createEl("h2", { text: t("completeModalTitle"), cls: "cs-modal-title" });
 
 		const preview = contentEl.createDiv({ cls: "cs-complete-preview" });
-		preview.createSpan({
-			text: getFormatLabel(this.card.format),
-			cls: `cs-badge ${getFormatBadgeClass(this.card.format)}`,
-		});
+		const modalBadge = preview.createSpan({ text: this.plugin.getFormatLabel(this.card.format) });
+		applyBadgeStyle(modalBadge, this.plugin, this.card.format);
 		preview.createSpan({ text: this.card.title, cls: "cs-complete-preview-title" });
 
 		contentEl.createEl("p", {
@@ -1726,7 +1877,7 @@ class CardDetailModal extends Modal {
 		let stageSelectEl: HTMLSelectElement | null = null;
 		const rebuildStageOptions = (format: ContentFormat) => {
 			if (!stageSelectEl) return;
-			const cols = getColumnsForFormat(format);
+			const cols = this.plugin.getColumnsForFormat(format);
 			stageSelectEl.empty();
 			for (const col of cols) {
 				stageSelectEl.createEl("option", { value: col.id, text: col.title });
@@ -1738,12 +1889,12 @@ class CardDetailModal extends Modal {
 		};
 
 		new Setting(contentEl).setName(t("fieldFormat")).addDropdown((dd) => {
-			for (const f of FORMAT_ORDER) {
-				dd.addOption(f, getFormatLabel(f));
+			for (const b of this.plugin.getBoards()) {
+				dd.addOption(b.id, b.title);
 			}
 			dd.setValue(this.draft.format);
 			dd.onChange((val) => {
-				this.draft.format = val as ContentFormat;
+				this.draft.format = val;
 				rebuildStageOptions(this.draft.format);
 			});
 		});
@@ -1947,36 +2098,63 @@ class CreatorStudioSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName(t("settingsColumnsName"))
-			.setDesc(t("settingsColumnsDesc"))
-			.setHeading();
-
-		this.plugin.settings.columns.forEach((col, index) => {
-			const s = new Setting(containerEl).setName(`#${index + 1}`);
-			s.addText((text) =>
-				text.setValue(col.title).onChange((val) => {
+			.setName(t("settingsTemplateName"))
+			.setDesc(t("settingsTemplateDesc"))
+			.addButton((btn) =>
+				btn.setButtonText(t("settingsApplyDefaultTemplate")).onClick(() => {
 					void (async () => {
-						col.title = val.trim() || col.title;
+						this.plugin.settings.boards = createDefaultBoards();
+						this.plugin.remapOrphanedCards();
 						await this.plugin.saveSettings();
 						this.plugin.refreshAllViews();
+						new Notice(t("settingsTemplateApplied"));
+						this.display();
 					})();
 				})
 			);
 
-			if (this.plugin.settings.columns.length > 1) {
-				s.addExtraButton((btn) =>
+		new Setting(containerEl)
+			.setName(t("settingsBoardsHeading"))
+			.setDesc(t("settingsBoardsDesc"))
+			.setHeading();
+
+		const boards = this.plugin.getBoards();
+		boards.forEach((board, bIndex) => {
+			const card = containerEl.createDiv({ cls: "cs-settings-board-card" });
+
+			const boardHeader = new Setting(card)
+				.setName(`#${bIndex + 1}`)
+				.addText((text) =>
+					text
+						.setPlaceholder(t("settingsBoardTitlePlaceholder"))
+						.setValue(board.title)
+						.onChange((val) => {
+							void (async () => {
+								board.title = val.trim() || board.title;
+								await this.plugin.saveSettings();
+								this.plugin.refreshAllViews();
+							})();
+						})
+				);
+
+			if (boards.length > 1) {
+				boardHeader.addExtraButton((btn) =>
 					btn
 						.setIcon("trash")
-						.setTooltip(t("settingsColRemoved"))
+						.setTooltip(t("settingsBoardRemoved"))
 						.onClick(() => {
 							void (async () => {
-								const fallbackId = this.plugin.settings.columns.find((c) => c.id !== col.id)?.id;
-								if (fallbackId) {
+								const fallbackBoard = boards.find((b) => b.id !== board.id);
+								if (fallbackBoard) {
+									const fallbackColId = fallbackBoard.columns[0]?.id;
 									this.plugin.settings.cards.forEach((c) => {
-										if (c.columnId === col.id) c.columnId = fallbackId;
+										if (c.format === board.id) {
+											c.format = fallbackBoard.id;
+											if (fallbackColId) c.columnId = fallbackColId;
+										}
 									});
 								}
-								this.plugin.settings.columns.splice(index, 1);
+								boards.splice(bIndex, 1);
 								await this.plugin.saveSettings();
 								this.plugin.refreshAllViews();
 								this.display();
@@ -1984,30 +2162,100 @@ class CreatorStudioSettingTab extends PluginSettingTab {
 						})
 				);
 			}
-		});
 
-		let newColTitle = "";
-		new Setting(containerEl)
-			.setName(t("settingsAddColumn"))
-			.addText((text) =>
-				text.setPlaceholder(t("settingsNewColPlaceholder")).onChange((val) => {
-					newColTitle = val;
-				})
-			)
-			.addButton((btn) =>
-				btn
-					.setButtonText(t("settingsAddColumn"))
-					.setCta()
-					.onClick(() => {
+			board.columns.forEach((col, cIndex) => {
+				const colSetting = new Setting(card).setName(`  ${cIndex + 1}.`);
+				colSetting.addText((text) =>
+					text.setValue(col.title).onChange((val) => {
+						void (async () => {
+							col.title = val.trim() || col.title;
+							await this.plugin.saveSettings();
+							this.plugin.refreshAllViews();
+						})();
+					})
+				);
+
+				if (board.columns.length > 1) {
+					colSetting.addExtraButton((btn) =>
+						btn
+							.setIcon("trash")
+							.setTooltip(t("settingsColRemoved"))
+							.onClick(() => {
+								void (async () => {
+									const fallbackId = board.columns.find((c) => c.id !== col.id)?.id;
+									if (fallbackId) {
+										this.plugin.settings.cards.forEach((c) => {
+											if (c.format === board.id && c.columnId === col.id) {
+												c.columnId = fallbackId;
+											}
+										});
+									}
+									board.columns.splice(cIndex, 1);
+									await this.plugin.saveSettings();
+									this.plugin.refreshAllViews();
+									this.display();
+								})();
+							})
+					);
+				}
+			});
+
+			let newColTitle = "";
+			new Setting(card)
+				.setName(t("settingsAddColumn"))
+				.addText((text) =>
+					text.setPlaceholder(t("settingsNewColPlaceholder")).onChange((val) => {
+						newColTitle = val;
+					})
+				)
+				.addButton((btn) =>
+					btn.setButtonText(t("settingsAddColumn")).onClick(() => {
 						void (async () => {
 							const trimmed = newColTitle.trim();
 							if (!trimmed) return;
-							this.plugin.settings.columns.push({
+							board.columns.push({
 								id: generateId("col"),
 								title: trimmed,
 							});
 							await this.plugin.saveSettings();
 							this.plugin.refreshAllViews();
+							this.display();
+						})();
+					})
+				);
+		});
+
+		let newBoardTitle = "";
+		new Setting(containerEl)
+			.setName(t("settingsAddBoard"))
+			.addText((text) =>
+				text.setPlaceholder(t("settingsNewBoardPlaceholder")).onChange((val) => {
+					newBoardTitle = val;
+				})
+			)
+			.addButton((btn) =>
+				btn
+					.setButtonText(t("settingsAddBoard"))
+					.setCta()
+					.onClick(() => {
+						void (async () => {
+							const trimmed = newBoardTitle.trim();
+							if (!trimmed) return;
+							const newId = generateId("board");
+							const color = CHANNEL_COLORS[boards.length % CHANNEL_COLORS.length];
+							boards.push({
+								id: newId,
+								title: trimmed,
+								color,
+								columns: [
+									{ id: generateId("col"), title: t("colScript") },
+									{ id: generateId("col"), title: t("colEdit") },
+									{ id: generateId("col"), title: t("colPackage") },
+								],
+							});
+							await this.plugin.saveSettings();
+							this.plugin.refreshAllViews();
+							new Notice(t("settingsBoardAdded"));
 							this.display();
 						})();
 					})
