@@ -133,6 +133,10 @@ const TRANSLATIONS: Record<"en" | "es", Record<string, string>> = {
 		publishedTitle: "Uploaded History",
 		publishedEmpty: "No completed uploads yet. Mark a card as completed in Kanban!",
 		uploadedLabel: "Uploaded",
+		lastUploadToday: "Uploaded today",
+		lastUploadOneDay: "1 day since last upload",
+		lastUploadDays: "{days} days since last upload",
+		lastUploadNever: "No uploads yet",
 		viewsPlaceholder: "Views",
 		likesPlaceholder: "Likes",
 		commentsPlaceholder: "Comments",
@@ -289,6 +293,10 @@ const TRANSLATIONS: Record<"en" | "es", Record<string, string>> = {
 		publishedTitle: "Historial Subido",
 		publishedEmpty: "Aún no hay ideas completadas. ¡Marca una tarjeta como completada en el Kanban!",
 		uploadedLabel: "Subido",
+		lastUploadToday: "Subido hoy",
+		lastUploadOneDay: "Ha pasado 1 día sin subirse nada",
+		lastUploadDays: "Han pasado {days} días sin subirse nada",
+		lastUploadNever: "Sin subidas aún",
 		viewsPlaceholder: "Views",
 		likesPlaceholder: "Likes",
 		commentsPlaceholder: "Coments",
@@ -922,6 +930,21 @@ function getChecklistStats(cl: PackagingChecklist): { done: number; total: numbe
 function getCardAgeDays(createdAt: number): number {
 	if (!Number.isFinite(createdAt) || createdAt <= 0) return 0;
 	return Math.max(0, Math.floor((Date.now() - createdAt) / 86_400_000));
+}
+
+function getDaysSinceLastUpload(items: PublishedItem[]): number | null {
+	let latest = 0;
+	for (const item of items) {
+		if (Number.isFinite(item.completedAt) && item.completedAt > latest) {
+			latest = item.completedAt;
+		}
+	}
+	if (latest <= 0) return null;
+	const now = new Date();
+	const up = new Date(latest);
+	const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+	const upMid = new Date(up.getFullYear(), up.getMonth(), up.getDate()).getTime();
+	return Math.max(0, Math.round((todayMid - upMid) / 86_400_000));
 }
 
 function sanitizeFileName(name: string): string {
@@ -2089,13 +2112,35 @@ class CreatorStudioView extends ItemView {
 			this.selectedChannelId === "all"
 				? null
 				: this.plugin.settings.channels.find((c) => c.id === this.selectedChannelId);
-		pubHeader.createEl("h3", {
+		const channelItems = this.plugin.settings.publishedItems.filter(
+			(item) => this.selectedChannelId === "all" || item.channelId === this.selectedChannelId
+		);
+		const titleGroup = pubHeader.createDiv({ cls: "cs-published-title-group" });
+		titleGroup.createEl("h3", {
 			text: activeChannel ? `${t("publishedTitle")} · ${activeChannel.name}` : t("publishedTitle"),
 			cls: "cs-panel-title",
 		});
 
-		const filtered = this.plugin.settings.publishedItems
-			.filter((item) => this.selectedChannelId === "all" || item.channelId === this.selectedChannelId)
+		const daysSince = getDaysSinceLastUpload(channelItems);
+		let lastUploadText = t("lastUploadNever");
+		let lastUploadCls = "cs-last-upload-urgent";
+		if (daysSince === 0) {
+			lastUploadText = t("lastUploadToday");
+			lastUploadCls = "cs-last-upload-ok";
+		} else if (daysSince === 1) {
+			lastUploadText = t("lastUploadOneDay");
+			lastUploadCls = "cs-last-upload-warn";
+		} else if (daysSince !== null) {
+			lastUploadText = t("lastUploadDays").replace("{days}", String(daysSince));
+			lastUploadCls = daysSince >= 4 ? "cs-last-upload-urgent" : "cs-last-upload-warn";
+		}
+		const lastUploadBadge = titleGroup.createSpan({
+			text: lastUploadText,
+			cls: `cs-last-upload-badge ${lastUploadCls}`,
+		});
+		lastUploadBadge.title = lastUploadText;
+
+		const filtered = channelItems
 			.filter((item) => !this.searchQuery || item.title.toLowerCase().includes(this.searchQuery))
 			.sort((a, b) => b.completedAt - a.completedAt);
 
